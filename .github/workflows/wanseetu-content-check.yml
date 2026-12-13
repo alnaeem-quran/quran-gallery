@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
       - name: Validate councils and confirmed readings
         run: node wanseetu-platform/scripts/validate-content.cjs
+      - name: Validate events and seasons
+        run: node wanseetu-platform/scripts/validate-events.cjs
       - name: Validate HTML and JavaScript links
         run: node wanseetu-platform/scripts/check-preview.cjs
       - name: Build disposable static preview
@@ -34,3 +36,4 @@ jobs:
           test -s wanseetu-preview/index.html
           test -s wanseetu-preview/app.js
           test -s wanseetu-preview/data/majalis.json
+          test -s wanseetu-preview/data/events.json
