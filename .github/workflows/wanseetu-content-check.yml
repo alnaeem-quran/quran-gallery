@@ -31,6 +31,8 @@ jobs:
         run: node wanseetu-platform/scripts/check-preview.cjs
       - name: Test server-side family registration validation
         run: node --test wanseetu-platform/tests/registration-contract.test.cjs
+      - name: Test encrypted private registration Worker
+        run: node --test wanseetu-platform/tests/worker.test.cjs
       - name: Build disposable static preview
         run: node wanseetu-platform/scripts/check-preview.cjs --copy
       - name: Verify output files
