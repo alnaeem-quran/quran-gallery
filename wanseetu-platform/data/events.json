@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-14",
+  "notice": "لا توجد فعاليات معتمدة للنشر في هذه النسخة. جميع المعلومات التي ستضاف يجب أن تُراجع قبل ظهورها للزوار.",
+  "seasons": [
+    {
+      "id": "wanseetu-2025",
+      "title": "وأنصتوا 1",
+      "year": 2025,
+      "status": "archived",
+      "description": "أرشيف الموسم الأول — التفاصيل والفعاليات بانتظار التوثيق.",
+      "verified": false
+    },
+    {
+      "id": "wanseetu-2026",
+      "title": "وأنصتوا 2",
+      "year": 2026,
+      "status": "archived",
+      "description": "أرشيف الموسم الثاني — التفاصيل والفعاليات بانتظار التوثيق.",
+      "verified": false
+    },
+    {
+      "id": "wanseetu-2027",
+      "title": "وأنصتوا 3",
+      "year": 2027,
+      "status": "planning",
+      "description": "من الإنصات إلى المشاركة والتأثير",
+      "verified": true
+    }
+  ],
+  "events": []
+}
