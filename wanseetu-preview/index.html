@@ -35,6 +35,7 @@ ul{padding-right:24px}button:focus-visible,input:focus-visible,select:focus-visi
 <button data-page="readings">القراءات</button>
 <button data-page="learn">تعلم القرآن</button>
 <button data-page="season">وأنصتوا 3</button>
+<button data-page="events">الفعاليات</button>
 <button data-page="gallery">المعرض</button>
 </nav></header>
 <main>
@@ -79,7 +80,21 @@ ul{padding-right:24px}button:focus-visible,input:focus-visible,select:focus-visi
 <div class="card"><h3>المجالس المشاركة</h3><p>قسم مستقل عن الدليل الشامل لجميع مجالس المنطقة.</p></div>
 <div class="card"><h3>التدريب القرآني</h3><p>التواشيح وتحسين التلاوة والتجويد وفق البرامج المعتمدة.</p></div>
 <div class="card"><h3>أثر الموسم</h3><p>التقييم والتوثيق والمعرض والنتائج بعد اعتمادها.</p></div>
-</div></section>
+</div>
+<h3>مواسم وأنصتوا السابقة</h3>
+<div class="note">توثيق أنشطة ونتائج المواسم السابقة يحتاج مراجعة المصادر قبل نشر تفاصيله.</div>
+<div id="seasonArchive" class="grid" aria-live="polite"></div>
+</section>
+<section id="events" class="view">
+<h2>تقويم الفعاليات القرآنية</h2>
+<p>الفعاليات والأنشطة المرتبطة بالمواسم أو المقامة طوال العام، بعد مراجعة موعدها وجهة تنظيمها.</p>
+<div class="note">تعرض الصفحة الفعاليات المعتمدة فقط. عدم ظهور فعالية لا يعني عدم وجودها في الواقع.</div>
+<div class="controls">
+<div><label for="eventSearch">البحث عن فعالية</label><input id="eventSearch" placeholder="اسم الفعالية أو المكان" autocomplete="off"></div>
+<div><label for="eventSeasonFilter">الموسم</label><select id="eventSeasonFilter"><option value="all">كل المواسم</option></select></div>
+</div>
+<div id="eventResults" class="grid" aria-live="polite"></div>
+</section>
 <section id="gallery" class="view">
 <h2>المعرض الإلكتروني</h2>
 <p>شاهد توثيق اللجنة وصور الأنشطة في معرض «ذكرياتنا» القائم، مع الاحتفاظ باستقلاله عن منصة وأنصتوا.</p>
