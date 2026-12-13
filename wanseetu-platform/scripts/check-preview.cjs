@@ -30,7 +30,7 @@ if(/\b(localStorage|sessionStorage)\b/.test(js))issues.push("Demo must not retai
 if(/\b(fetch|XMLHttpRequest)\s*\([^)]*(?:registration|student|guardian)/i.test(js))issues.push("Potential network call with private registration data.");
 if(!Array.isArray(json.majalis))issues.push("Invalid majalis data.");
 if(!Array.isArray(schedule.seasons)||!Array.isArray(schedule.events))issues.push("Invalid events data.");
-for(const file of ["editor.html","events-editor.html"]){
+for(const file of ["editor.html","events-editor.html","review-demo.html"]){
  const page=fs.readFileSync(path.join(root,file),"utf8");
  const match=page.match(/<script>([\s\S]*?)<\/script>/);
  if(!match){issues.push("Missing editor script: "+file);continue;}
