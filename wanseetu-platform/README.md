@@ -35,6 +35,13 @@
 - `tests/registration-contract.test.cjs`: اختبارات طلبات الأب وأبنائه والموافقة ومنع الحقول الزائدة.
 - `tests/worker.test.cjs`: اختبارات الخادم المبدئي مع محاكاة قاعدة D1، والتشفير، ومنع التكرار، وحماية مصدر الطلب.
 - `docs/FAMILY_REGISTRATION_API_AR.md`: مواصفات واجهة التسجيل الخلفية وحدود الأمان والتكامل.
+- `backend/migrations/0002_applicant_review.sql`: جداول المتقدمين الفرديين وسجل تدقيق القرارات.
+- `backend/review-contract.cjs`: قواعد قرارات كل متقدم.
+- `backend/review-service.cjs`: وظيفة مراجعة داخلية بهوية موثقة وتحديث قرار مع تسجيل تدقيق ذري.
+- `backend/access-auth.mjs`: فحص توقيع JWT للمراجعين عبر Cloudflare Access.
+- `review-demo.html`: شاشة مراجعة وهمية وغير متصلة.
+- `tests/review-contract.test.cjs` و`tests/review-service.test.cjs` و`tests/access-auth.test.cjs`: اختبارات المراجعة والمصادقة.
+- `docs/REGISTRATION_REVIEW_AR.md`: دليل حماية مراجعة التسجيلات ومتطلبات الربط.
 - `.github/workflows/wanseetu-content-check.yml`: فحص آلي يعمل عند تحديث بيانات المجالس أو أداة التحقق.
 
 ## بناء نسخة المعاينة دون نسخ يدوي
