@@ -1,0 +1,17 @@
+# Keep all live Cloudflare bindings, keys, local databases and artifacts off GitHub.
+wrangler.toml
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.wrangler/
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.pem
+*.key
+*.backup
+*.bak
+!wrangler.example.toml
