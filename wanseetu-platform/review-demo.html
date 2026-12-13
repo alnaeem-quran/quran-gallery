@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>معاينة مراجعة التسجيلات – وأنصتوا</title>
+<style>
+:root{--green:#15483a;--muted:#5f7068;--line:#dce5dc;--bg:#f7f5ef;--gold:#bd9b5b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#18392f;font:16px/1.8 system-ui,Tahoma,sans-serif}
+header{background:var(--green);color:white;padding:26px max(4%,calc((100% - 1100px)/2));}
+header h1{margin:0;font-size:1.65rem}main{max-width:1050px;margin:20px auto;padding:0 16px}
+.warning{border-right:4px solid var(--gold);background:#fff3dc;border-radius:9px;padding:14px 17px;margin:14px 0 20px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px;margin:12px 0}
+.card h2{font-size:1.3rem;margin:0 0 6px}.card h3{font-size:1.08rem;margin:0 0 5px}
+p{margin:5px 0;color:var(--muted)}.status{display:inline-block;background:#eaf0e9;padding:3px 11px;border-radius:20px;font-size:.88rem;font-weight:650}
+button,select{font:inherit;border:1px solid #bdcdbf;border-radius:8px;padding:9px 12px;color:var(--green)}
+button{background:var(--green);color:white;cursor:pointer}
+button.secondary{background:#eaf0e9;color:var(--green)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:13px}
+#history{padding-right:20px}#history li{margin:7px 0;color:var(--muted)}
+small{color:var(--muted)}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>مراجعة التسجيلات العائلية</h1>نموذج واجهة لإدارة الطلبات – لجنة النعيم لعلوم القرآن</header>
+<main>
+<div class="warning"><strong>بيانات وهمية للاختبار فقط.</strong> ليست هذه لوحة مراجعة رسمية. لا يوجد تسجيل دخول أو قاعدة بيانات أو حفظ أو إرسال. أي قرار هنا يختفي عند إعادة تحميل الصفحة، ولا يُعد قبولًا لطالب أو إنشاءً لتسجيل حقيقي.</div>
+<div class="toolbar"><div><strong id="requestId"></strong><p>طلب عائلي تجريبي – شخص مستقل لكل متقدم</p></div>
+<div><span class="status" id="overall" role="status" aria-live="polite">قيد المراجعة</span></div></div>
+<div class="grid" id="applicants"></div>
+<div class="card"><h2>سجل قرارات المعاينة</h2><p>يُعرض على هذه الصفحة مؤقتًا فقط، ولا يُخزن في أي مكان.</p><ol id="history"></ol>
+<button id="reset" type="button" class="secondary">إعادة تجربة المراجعة</button></div>
+</main>
+<script>
+"use strict";
+const REQUEST_ID="REQ-DEMO-2027";
+const base=[
+ {id:"A",kind:"الأب",course:"مساق الكبار – مثال فقط",status:"pending_review"},
+ {id:"C1",kind:"الابن الأول",course:"اقرأ وارتق – مثال فقط",status:"pending_review"},
+ {id:"C2",kind:"الابن الثاني",course:"التلاوة الصحيحة – مثال فقط",status:"pending_review"}
+];
+let records=[],history=[];
+const names={pending_review:"قيد المراجعة",needs_info:"تحتاج معلومات",approved:"مقبول",rejected:"مرفوض"};
+const reasons={documents_incomplete:"مستندات غير مكتملة",course_ineligible:"الدورة غير مناسبة",duplicate_application:"طلب مكرر",needs_guardian_confirmation:"يلزم تأكيد ولي الأمر",manual_review:"مراجعة إدارية",withdrawn:"طلب سُحب",other:"سبب مصنف آخر"};
+const allowed=(from,to,reason)=>{
+ if(from==="approved"||from==="rejected"||from===to)return false;
+ if(from==="pending_review"&&to==="pending_review")return false;
+ if(to==="pending_review")return from==="needs_info"&&!reason;
+ if(to==="needs_info")return from==="pending_review"&&!!reasons[reason];
+ if(to==="rejected")return !!reasons[reason];
+ if(to==="approved")return !reason;
+ return false;
+};
+const node=(tag,content,cls)=>{const n=document.createElement(tag);n.textContent=content;if(cls)n.className=cls;return n;};
+function render(){
+ document.getElementById("requestId").textContent=REQUEST_ID;
+ const container=document.getElementById("applicants");container.replaceChildren();
+ records.forEach((r,index)=>{
+  const c=node("article","","card");
+  c.append(node("h3",r.kind));c.append(node("p",r.course));c.append(node("span",names[r.status],"status"));
+  const controls=node("div","","row");
+  const pick=document.createElement("select");pick.setAttribute("aria-label","قرار "+r.kind);
+  const actionOptions=[["","اختر القرار"],["approved","قبول"],["needs_info","طلب معلومات"],["rejected","رفض"],["pending_review","إعادة للمراجعة"]];
+  actionOptions.forEach(([value,label])=>{const option=node("option",label);option.value=value;pick.append(option);});
+  const reason=document.createElement("select");reason.setAttribute("aria-label","سبب القرار "+r.kind);
+  const none=node("option","السبب (عند الحاجة)");none.value="";reason.append(none);
+  Object.entries(reasons).forEach(([value,label])=>{const option=node("option",label);option.value=value;reason.append(option);});
+  const submit=node("button","اعتماد القرار في المعاينة");submit.type="button";
+  submit.addEventListener("click",()=>{
+    const to=pick.value,why=reason.value;
+    if(!allowed(r.status,to,why)){window.alert("انتقال غير مسموح أو يلزمه سبب مصنف مناسب.");return;}
+    const old=r.status;records[index]={...r,status:to};
+    history.unshift({index,from:old,to,reason:why});
+    render();
+  });
+  controls.append(pick,reason,submit);c.append(controls);
+  if(r.status==="approved"||r.status==="rejected"){submit.disabled=true;pick.disabled=true;reason.disabled=true;}
+  container.append(c);
+ });
+ const statuses=records.map(r=>r.status);
+ let overall="pending_review";
+ if(statuses.every(s=>s==="approved"))overall="approved";
+ else if(statuses.every(s=>s==="rejected"))overall="rejected";
+ else if(statuses.some(s=>s==="needs_info"))overall="needs_info";
+ document.getElementById("overall").textContent="الحالة العامة: "+names[overall];
+ const log=document.getElementById("history");log.replaceChildren();
+ history.forEach(entry=>{
+  const record=records[entry.index];
+  log.append(node("li",record.kind+": "+names[entry.from]+" ← "+names[entry.to]+(entry.reason?" ("+reasons[entry.reason]+")":"")));
+ });
+}
+function reset(){records=base.map(x=>({...x}));history=[];render();}
+document.getElementById("reset").addEventListener("click",reset);
+reset();
+</script></body></html>
