@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>محرر مجالس النعيم | وأنصتوا</title>
+<style>
+:root{--g:#174438;--accent:#b18a46;--bg:#f6f6f2;--line:#d6ded8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17382d;font:16px/1.7 system-ui,Tahoma,sans-serif}
+header{background:var(--g);color:#fff;padding:22px 5%}h1{margin:0;font-size:1.5rem}h2{font-size:1.25rem;margin:0 0 12px}
+main{width:min(1050px,94%);margin:18px auto 45px}
+.notice{padding:14px;background:#fff3d9;border-right:4px solid var(--accent);margin-bottom:16px;border-radius:10px}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+label{display:block;font-weight:650;margin:12px 0 3px}input:not([type=checkbox]):not([type=file]),textarea,select{font:inherit;padding:10px;width:100%;border:1px solid #afbeb5;border-radius:8px;background:white;color:#17382d}
+textarea{min-height:90px;resize:vertical}.check{display:flex;align-items:center;gap:10px;margin:12px 0}.check label{margin:0}.check input{width:18px;height:18px}
+button,.file-label{font:inherit;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;background:var(--g);color:white}
+button.secondary,.file-label{background:#f0f1e9;color:#17382d;border:1px solid #c8d3c9}
+button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #cca552;outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+#councilList{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:70vh;overflow:auto}
+#councilList button{background:#f7faf8;color:#214638;border:1px solid var(--line);text-align:right}
+#councilList button[aria-current=true]{background:#e2ede6;border:1px solid var(--g);font-weight:750}
+.cards{display:grid;gap:12px}.reading{border:1px solid var(--line);padding:13px;border-radius:9px;background:#f9fbf9}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.status{padding:12px;background:#e6f3eb;border-radius:9px;white-space:pre-wrap;margin:12px 0}.status.error{background:#ffe7e4;color:#862a24}
+.small{color:#5b6e62;font-size:.87rem}.row{display:flex;gap:14px;flex-wrap:wrap}.row>div{flex:1 1 180px}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}#councilList{max-height:240px}}
+</style>
+</head>
+<body>
+<header><h1>محرر مجالس النعيم والقراءات</h1><div>منصة وأنصتوا · أداة تحرير محلية</div></header>
+<main>
+<div class="notice"><strong>أداة مراجعة محلية فقط.</strong> افتح ملف <code>majalis.json</code> من جهازك. التغييرات لن تُرسل إلى الإنترنت أو GitHub تلقائيًا. لحفظها نزّل النسخة المعدلة ثم ارفعها إلى فرع التطوير للمراجعة. لا تستورد بيانات طلاب أو ملفات خاصة.</div>
+<div class="controls">
+<label for="fileInput" class="file-label">اختيار ملف majalis.json</label>
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+<button type="button" id="newCouncil" class="secondary" disabled>إضافة مجلس</button>
+<button type="button" id="download" disabled>تنزيل النسخة المعدلة</button>
+</div>
+<div id="message" role="status" aria-live="polite" class="status">لم يتم تحميل ملف بعد.</div>
+<div class="grid">
+<aside class="panel"><h2>المجالس <span id="count" class="small"></span></h2>
+<label for="search">بحث</label><input id="search" placeholder="اسم المجلس" disabled>
+<div id="councilList"></div></aside>
+<section class="panel" aria-label="تحرير بيانات المجلس">
+<div id="empty">اختر ملف البيانات ثم المجلس المطلوب تحريره.</div>
+<form id="editor" hidden>
+<h2>بيانات المجلس</h2>
+<label for="name">اسم المجلس الرسمي</label><input id="name" maxlength="150" required>
+<div class="row">
+<div><label for="category">نوع المكان</label><select id="category"><option>بحاجة إلى التحقق</option><option>مأتم</option><option>حسينية</option><option>مسجد</option><option>مجلس قرآني</option><option>أخرى</option></select></div>
+<div><label for="lastVerifiedAt">تاريخ آخر تحقق (ميلادي)</label><input id="lastVerifiedAt" type="date"></div>
+</div>
+<label for="summary">نبذة عن المجلس</label><textarea id="summary" placeholder="نبذة دقيقة ومعتمدة"></textarea>
+<label for="address">العنوان</label><input id="address" placeholder="لا تُدخل عنوانًا غير موثق">
+<label for="sourceNote">مصدر البيانات والتوثيق (للمراجعة)</label><textarea id="sourceNote" placeholder="اسم الجهة التي أكدت البيانات وتاريخ التواصل"></textarea>
+<div class="row"><div><label for="status">حالة السجل</label><select id="status"><option value="draft">مسودة</option><option value="pending_review">بانتظار المراجعة</option><option value="published">جاهز للنشر</option><option value="archived">مؤرشف</option></select></div></div>
+<div class="check"><input id="verified" type="checkbox"><label for="verified">تم التحقق من البيانات</label></div>
+<div class="check"><input id="publicationConsent" type="checkbox"><label for="publicationConsent">حصلنا على موافقة الجهة للنشر</label></div>
+<hr>
+<h2>القراءات القرآنية</h2><p class="small">لا تعتمد موعدًا قبل التأكد من المجلس. يجب أن يكون المجلس معتمدًا أيضًا لكي تظهر القراءة على الموقع.</p>
+<div id="readings" class="cards"></div>
+<div class="controls"><button id="addReading" type="button" class="secondary">إضافة قراءة</button></div>
+<hr>
+<div class="controls"><button type="submit">حفظ تعديلات المجلس في الذاكرة</button></div>
+<p class="small">لحفظ البيانات في ملف فعلي، اضغط «تنزيل النسخة المعدلة» بعد إكمال المراجعة. قد تفقد التعديلات غير المنزلة عند إغلاق الصفحة.</p>
+</form>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;};
+let db=null,chosen=-1,dirty=false;
+const isoDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x+"T00:00:00Z"))&&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x;
+const safeId=s=>typeof s==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(s);
+function notice(t,err=false){const x=$("#message");x.textContent=t;x.classList.toggle("error",err);}
+function eligible(m){return m.status==="published"&&m.verified===true&&m.publicationConsent===true;}
+function validate(m){
+ const issues=[];
+ if(!m.name?.trim())issues.push("اسم المجلس مطلوب");
+ if(m.status==="published"){
+   if(!m.verified)issues.push("بيانات المجلس لم تتحقق");
+   if(!m.publicationConsent)issues.push("موافقة النشر غير معتمدة");
+   if(!m.summary?.trim())issues.push("نبذة المجلس مطلوبة للنشر");
+   if(!m.sourceNote?.trim())issues.push("مصدر المعلومات مطلوب للنشر");
+   if(!isoDate(m.lastVerifiedAt))issues.push("تاريخ التحقق غير صحيح");
+   if(m.publicContact&&!m.contactConsent)issues.push("نشر وسيلة اتصال يحتاج موافقة خاصة");
+ }
+ for(const [i,r] of (m.readingPrograms||[]).entries()){
+   if(!safeId(r.id))issues.push("معرف القراءة "+(i+1)+" غير صالح");
+   if(r.status==="confirmed"){
+     if(!eligible(m))issues.push("القراءة المؤكدة تحتاج مجلسًا معتمدًا");
+     if(!r.title?.trim()||!r.schedule?.trim()||!r.sourceNote?.trim()||!isoDate(r.verifiedAt))issues.push("بيانات القراءة المؤكدة "+(i+1)+" ناقصة");
+   }
+ }
+ return issues;
+}
+function formData(){
+ const m=structuredClone(db.majalis[chosen]);
+ for(const key of ["name","category","summary","address","sourceNote","status","lastVerifiedAt"])m[key]=$("#"+key).value.trim();
+ for(const key of ["verified","publicationConsent"])m[key]=$("#"+key).checked;
+ m.readingPrograms=[...$("#readings").querySelectorAll(".reading")].map(section=>{
+   const old=JSON.parse(section.dataset.original);
+   for(const [key,field] of [["title","title"],["schedule","schedule"],["sourceNote","readingSource"],["verifiedAt","readingDate"],["status","readingStatus"]]){
+     old[key]=section.querySelector('[data-key="'+field+'"]').value.trim();
+   }
+   return old;
+ });
+ return m;
+}
+function renderList(){
+ const list=$("#councilList");list.replaceChildren();const q=$("#search").value.trim().toLocaleLowerCase("ar");
+ db.majalis.forEach((m,i)=>{
+   if(!m.name.toLocaleLowerCase("ar").includes(q))return;
+   const btn=el("button",(i+1)+". "+m.name+" — "+(eligible(m)?"مصرح للنشر":"مسودة"));
+   btn.type="button";if(i===chosen)btn.setAttribute("aria-current","true");
+   btn.addEventListener("click",()=>select(i));list.append(btn);
+ });
+ $("#count").textContent="("+db.majalis.length+")";
+}
+function field(row,title,key,type="text"){
+ const wrap=document.createElement("div"),label=el("label",title),input=document.createElement("input");
+ input.type=type;input.dataset.key=key;input.value=row[key]||"";
+ wrap.append(label,input);return wrap;
+}
+function readingCard(r){
+ const box=el("div","","reading");box.dataset.original=JSON.stringify(r);
+ const heading=el("h3","قراءة");box.append(heading);
+ box.append(field(r,"اسم القراءة","title"));
+ box.append(field(r,"الموعد الموثق كما ورد من المجلس","schedule"));
+ box.append(field({readingSource:r.sourceNote||""},"مصدر الموعد","readingSource"));
+ box.append(field({readingDate:r.verifiedAt||""},"تاريخ التحقق","readingDate","date"));
+ const wrap=document.createElement("div"),label=el("label","حالة القراءة"),sel=document.createElement("select");sel.dataset.key="readingStatus";
+ for(const [value,title] of [["draft","مسودة"],["pending_verification","بانتظار التحقق"],["confirmed","مؤكدة"],["cancelled","ملغاة"],["completed","منتهية"]]){
+ const op=document.createElement("option");op.value=value;op.textContent=title;sel.append(op);
+ }
+ sel.value=r.status||"draft";wrap.append(label,sel);box.append(wrap);
+ const remove=el("button","حذف القراءة","secondary");remove.type="button";remove.addEventListener("click",()=>box.remove());box.append(remove);
+ return box;
+}
+function select(i){
+ if(chosen!==-1&&dirty&&!confirm("هناك تعديلات لم تحفظ في الذاكرة. هل تريد الانتقال دون حفظها؟"))return;
+ chosen=i;dirty=false;const m=db.majalis[i];
+ $("#empty").hidden=true;$("#editor").hidden=false;
+ for(const key of ["name","category","summary","address","sourceNote","status","lastVerifiedAt"])$("#"+key).value=m[key]||"";
+ for(const key of ["verified","publicationConsent"])$("#"+key).checked=!!m[key];
+ $("#readings").replaceChildren();(m.readingPrograms||[]).forEach(r=>$("#readings").append(readingCard(r)));
+ renderList();
+}
+$("#fileInput").addEventListener("change",async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ if(f.size>2000000){notice("الملف كبير على نحو غير متوقع؛ تحقق من أنه ملف الجرد العام.",true);return;}
+ try{
+ const x=JSON.parse(await f.text());
+ if(!x||!Array.isArray(x.majalis)||x.majalis.some(m=>!m||!safeId(m.id)||!Array.isArray(m.readingPrograms))){throw Error("الملف لا يتبع صيغة مجالس وأنصتوا");}
+ db=x;chosen=-1;dirty=false;$("#empty").hidden=false;$("#editor").hidden=true;
+ $("#search").disabled=false;$("#newCouncil").disabled=false;$("#download").disabled=false;
+ renderList();notice("تم فتح "+x.majalis.length+" مجلسًا. تحرير محلي بلا اتصال بقاعدة بيانات.");
+ }catch(err){notice("تعذر فتح الملف: "+err.message,true);}
+});
+$("#editor").addEventListener("input",()=>{dirty=true;});
+$("#editor").addEventListener("change",()=>{dirty=true;});
+$("#editor").addEventListener("submit",e=>{
+ e.preventDefault();if(chosen<0)return;
+ const draft=formData(),issues=validate(draft);
+ if(issues.length){notice("لا يمكن اعتماد هذه التعديلات:\n"+issues.join("\n"),true);return;}
+ db.majalis[chosen]=draft;dirty=false;renderList();notice("تم حفظ تعديل المجلس داخل ذاكرة المتصفح فقط. لتنزيل الملف اضغط زر التنزيل.");
+});
+$("#addReading").addEventListener("click",()=>{
+ if(chosen<0)return;
+ const id="reading-"+Date.now().toString(36);
+ $("#readings").append(readingCard({id,title:"",schedule:"",sourceNote:"",verifiedAt:"",status:"draft"}));
+ dirty=true;
+});
+$("#newCouncil").addEventListener("click",()=>{
+ if(!db)return;
+ if(dirty&&!confirm("لديك تعديلات لم تحفظ. هل تريد المتابعة؟"))return;
+ const id="majlis-"+Date.now().toString(36);
+ db.majalis.push({id,name:"مجلس جديد",category:"بحاجة إلى التحقق",summary:"",address:"",coordinates:null,publicContact:"",readingPrograms:[],participatingSeasons:[],status:"draft",verified:false,publicationConsent:false,sourceNote:"",lastVerifiedAt:""});
+ select(db.majalis.length-1);notice("أُضيف سجل مسودة جديد. عدّل اسمه ثم احفظه.");
+});
+$("#search").addEventListener("input",renderList);
+$("#download").addEventListener("click",()=>{
+ if(!db)return;
+ if(dirty){notice("احفظ تعديلات المجلس في الذاكرة أولًا، ثم نزّل الملف.",true);return;}
+ const names=new Set(),ids=new Set(),issues=[];
+ for(const [i,m] of db.majalis.entries()){
+ if(names.has(m.name.trim()))issues.push("اسم مجلس مكرر: "+m.name);
+ names.add(m.name.trim());
+ if(ids.has(m.id))issues.push("معرف مجلس مكرر: "+m.id);
+ ids.add(m.id);
+ issues.push(...validate(m).map(x=>"السجل "+(i+1)+": "+x));
+ }
+ if(issues.length){notice("تعذر تنزيل ملف غير مستوفٍ للشروط:\n"+issues.join("\n"),true);return;}
+ db.updatedAt=new Date().toISOString().slice(0,10);
+ const blob=new Blob([JSON.stringify(db,null,2)+"\n"],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="majalis-reviewed.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ notice("تم تنزيل ملف المراجعة. لم يتم نشره. راجعه ثم ارفعه إلى GitHub في فرع التطوير.");
+});
+</script></body></html>
