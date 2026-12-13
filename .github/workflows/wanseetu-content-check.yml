@@ -41,6 +41,8 @@ jobs:
         run: node --test wanseetu-platform/tests/access-auth.test.cjs
       - name: Run SQLite migration and transaction integration tests
         run: node --test wanseetu-platform/tests/sqlite-integration.test.cjs
+      - name: Test Access-protected private admin API
+        run: node --test wanseetu-platform/tests/admin-api.test.cjs
       - name: Build disposable static preview
         run: node wanseetu-platform/scripts/check-preview.cjs --copy
       - name: Verify output files
