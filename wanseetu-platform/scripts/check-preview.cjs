@@ -18,7 +18,7 @@ try{new vm.Script(js,{filename:"app.js"});}catch(err){issues.push("Invalid JavaS
 const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));
 const needed=[...js.matchAll(/\$\('#([a-zA-Z0-9_-]+)'\)/g)].map(x=>x[1]);
 for(const id of needed)if(!ids.has(id))issues.push("JavaScript references missing element #"+id);
-for(const id of ["home","majalis","readings","learn","season","events","eventResults","eventSeasonFilter","eventSearch","seasonArchive","gallery","familyForm","childrenList","addChild"]){
+for(const id of ["home","majalis","readings","learn","season","volunteer","events","eventResults","eventSeasonFilter","eventSearch","seasonArchive","gallery","familyForm","childrenList","addChild"]){
  if(!ids.has(id))issues.push("Missing required element #"+id);
 }
 for(const ref of ["./app.js","./data/majalis.json","./data/events.json"]){
@@ -30,6 +30,13 @@ if(/\b(localStorage|sessionStorage)\b/.test(js))issues.push("Demo must not retai
 if(/\b(fetch|XMLHttpRequest)\s*\([^)]*(?:registration|student|guardian)/i.test(js))issues.push("Potential network call with private registration data.");
 if(!Array.isArray(json.majalis))issues.push("Invalid majalis data.");
 if(!Array.isArray(schedule.seasons)||!Array.isArray(schedule.events))issues.push("Invalid events data.");
+for(const file of ["editor.html","events-editor.html"]){
+ const page=fs.readFileSync(path.join(root,file),"utf8");
+ const match=page.match(/<script>([\s\S]*?)<\/script>/);
+ if(!match){issues.push("Missing editor script: "+file);continue;}
+ try{new vm.Script(match[1],{filename:file});}catch(err){issues.push("Invalid editor JS in "+file+": "+err.message);}
+ if(!page.includes("type=\"file\""))issues.push("Missing local JSON file picker: "+file);
+}
 if(issues.length){console.error("Preview check failed:\n"+issues.map(x=>" - "+x).join("\n"));process.exit(1);}
 console.log("Preview check passed: "+needed.length+" DOM references, "+ids.size+" HTML IDs, "+json.majalis.length+" council drafts.");
 if(process.argv.includes("--copy")){
