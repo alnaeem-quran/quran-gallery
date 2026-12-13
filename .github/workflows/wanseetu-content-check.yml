@@ -37,6 +37,8 @@ jobs:
         run: node --test wanseetu-platform/tests/review-contract.test.cjs
       - name: Test private reviewer service and atomic decisions
         run: node --test wanseetu-platform/tests/review-service.test.cjs
+      - name: Test Cloudflare Access reviewer JWT verification
+        run: node --test wanseetu-platform/tests/access-auth.test.cjs
       - name: Build disposable static preview
         run: node wanseetu-platform/scripts/check-preview.cjs --copy
       - name: Verify output files
