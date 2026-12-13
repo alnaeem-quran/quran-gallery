@@ -11,7 +11,7 @@ const fake=()=>{
    ["REQ-DEMO-2027-A",{request_id:"REQ-DEMO-2027",applicant_id:"REQ-DEMO-2027-A",applicant_kind:"adult",course_id:"ADULT-TEST",review_status:"pending_review",applicant_index:0}],
    ["REQ-DEMO-2027-C1",{request_id:"REQ-DEMO-2027",applicant_id:"REQ-DEMO-2027-C1",applicant_kind:"child",course_id:"CHILD-TEST",review_status:"pending_review",applicant_index:1}]
   ]),
-  audits:[],batchCalls:0,queries:0
+  audits:[],batchCalls:0,queries:0,familyStatus:"pending_review"
  };
  const prepare=sql=>{
   let bound=[];
@@ -19,7 +19,7 @@ const fake=()=>{
    bind(...args){bound=args;return stmt;},
    async all(){
     state.queries++;
-    if(sql.includes("FROM family_requests"))return {results:[{request_id:"REQ-DEMO-2027",applicant_count:2,review_status:"pending_review",created_at:"2026-12-14"}]};
+    if(sql.includes("FROM family_requests"))return {results:[{request_id:"REQ-DEMO-2027",applicant_count:2,review_status:state.familyStatus,created_at:"2026-12-14"}]};
     if(sql.includes("FROM family_applicants")){
      const list=[...state.applications.values()].filter(x=>x.request_id===bound[0]).sort((a,b)=>a.applicant_index-b.applicant_index);
      return {results:list};
@@ -32,17 +32,25 @@ const fake=()=>{
  };
  return {state,prepare,async batch(ops){
    state.batchCalls++;
-   const [update,audit]=ops;
+   const [update,audit,aggregate]=ops;
+   assert.equal(ops.length,3);
    assert.match(update.sql,/review_status=\?/);
    assert.match(update.sql,/AND review_status=\?/);
    assert.match(audit.sql,/INSERT INTO review_audit/);
+   assert.match(aggregate.sql,/UPDATE family_requests/);
+   assert.match(aggregate.sql,/AND changes\(\)=1/);
    const [target,reason,actor,id,expected]=update.bound();
    const row=state.applications.get(id);
-   if(!row||row.review_status!==expected)return [{meta:{changes:0}},{meta:{changes:0}}];
+   if(!row||row.review_status!==expected)
+     return [{meta:{changes:0}},{meta:{changes:0}},{meta:{changes:0}}];
    row.review_status=target;
    row.decision_reason_code=reason;
    state.audits.push({request_id:row.request_id,applicant_id:id,from:expected,to:target,reason,actor});
-   return [{meta:{changes:1}},{meta:{changes:1}}];
+   const all=[...state.applications.values()].map(x=>x.review_status);
+   state.familyStatus=all.every(x=>x==="approved")?"approved":
+     all.every(x=>x==="rejected")?"rejected":
+     all.includes("needs_info")?"needs_info":"pending_review";
+   return [{meta:{changes:1}},{meta:{changes:1}},{meta:{changes:1}}];
  }};
 };
 test("denies missing or unverified identity before any query",async()=>{
@@ -109,4 +117,35 @@ test("fails closed if audit write does not occur",async()=>{
  const db=fake(),original=db.batch;
  db.batch=async actions=>{const result=await original(actions);result[1].meta.changes=0;return result;};
  await assert.rejects(()=>decideApplicant(db,reviewer,{applicantId:"REQ-DEMO-2027-A",expectedStatus:"pending_review",toStatus:"approved"}),/audit_not_committed/);
+});
+
+test("family stays pending while only adult is approved",async()=>{
+ const db=fake();
+ await decideApplicant(db,reviewer,{applicantId:"REQ-DEMO-2027-A",expectedStatus:"pending_review",toStatus:"approved"});
+ assert.equal(db.state.familyStatus,"pending_review");
+ assert.equal(db.state.audits.length,1);
+});
+test("family becomes approved only after both applicants are approved",async()=>{
+ const db=fake();
+ await decideApplicant(db,reviewer,{applicantId:"REQ-DEMO-2027-A",expectedStatus:"pending_review",toStatus:"approved"});
+ await decideApplicant(db,reviewer,{applicantId:"REQ-DEMO-2027-C1",expectedStatus:"pending_review",toStatus:"approved"});
+ assert.equal(db.state.familyStatus,"approved");
+ assert.equal(db.state.audits.length,2);
+ const list=await listRequestSummaries(db,reviewer);
+ assert.equal(list.requests[0].status,"approved");
+});
+test("needs information on one child changes family status without affecting adult",async()=>{
+ const db=fake();
+ await decideApplicant(db,reviewer,{applicantId:"REQ-DEMO-2027-A",expectedStatus:"pending_review",toStatus:"approved"});
+ await decideApplicant(db,reviewer,{applicantId:"REQ-DEMO-2027-C1",expectedStatus:"pending_review",toStatus:"needs_info",reasonCode:"documents_incomplete"});
+ assert.equal(db.state.familyStatus,"needs_info");
+ assert.equal(db.state.applications.get("REQ-DEMO-2027-A").review_status,"approved");
+});
+test("conflicting applicant decision cannot change family aggregate",async()=>{
+ const db=fake(),input={applicantId:"REQ-DEMO-2027-A",expectedStatus:"pending_review",toStatus:"approved"};
+ await decideApplicant(db,reviewer,input);
+ const before=db.state.familyStatus;
+ const result=await decideApplicant(db,reviewer,input);
+ assert.equal(result.error,"conflict_or_not_found");
+ assert.equal(db.state.familyStatus,before);
 });
