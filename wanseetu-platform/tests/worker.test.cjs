@@ -151,10 +151,11 @@ test("CORS preflight permits only configured origin",async()=>{
  const denied=await fetch(new Request("https://api.example.invalid/api/registration-requests",{method:"OPTIONS",headers:{Origin:"https://bad.example.invalid"}}),env);
  assert.equal(denied.status,403);
 });
-test("does not respond on nonexistent admin routes",async()=>{
+test("admin routes fail closed when private admin hostname is not provisioned",async()=>{
  const env=envWithDb(),fetch=await handler();
  const result=await fetch(new Request("https://api.example.invalid/api/admin/requests"),env);
- assert.equal(result.status,404);
+ assert.equal(result.status,503);
+ assert.equal(result.headers.get("access-control-allow-origin"),null);
 });
 
 test("creates one encrypted family with separately indexed adult and child",async()=>{
