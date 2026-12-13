@@ -39,6 +39,8 @@ jobs:
         run: node --test wanseetu-platform/tests/review-service.test.cjs
       - name: Test Cloudflare Access reviewer JWT verification
         run: node --test wanseetu-platform/tests/access-auth.test.cjs
+      - name: Run SQLite migration and transaction integration tests
+        run: node --test wanseetu-platform/tests/sqlite-integration.test.cjs
       - name: Build disposable static preview
         run: node wanseetu-platform/scripts/check-preview.cjs --copy
       - name: Verify output files
