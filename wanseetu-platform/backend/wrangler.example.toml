@@ -1,0 +1,24 @@
+# Example ONLY. Copy to wrangler.toml after provisioning a PRIVATE Cloudflare account.
+# Do not commit real Cloudflare credentials or encryption keys.
+name = "wanseetu-registration-staging"
+main = "./worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+PUBLIC_ORIGIN = "https://alnaeem-quran.github.io"
+TURNSTILE_EXPECTED_HOSTNAME = "alnaeem-quran.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wanseetu-private-registration-staging"
+database_id = "REPLACE_WITH_D1_DATABASE_UUID"
+migrations_dir = "./migrations"
+
+# Secret bindings, set outside GitHub with Cloudflare secrets:
+# TURNSTILE_SECRET
+# DATA_ENCRYPTION_KEY  (base64 of 32 random bytes)
+# DATA_HMAC_KEY        (base64 of DIFFERENT 32 random bytes)
+#
+# Production requires own hostname/route, WAF rate limits, approved privacy policy,
+# reviewer access controls and retention/deletion procedures.
