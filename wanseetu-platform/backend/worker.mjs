@@ -3,6 +3,8 @@
  * Never expose D1 binding or secrets in GitHub Pages.
  */
 import contract from "./registration-contract.cjs";
+import storage from "./registration-storage.cjs";
+const {buildRegistrationBatch,checkRegistrationBatch}=storage;
 const {validateFamilyRequest,publicReceipt}=contract;
 const encoder=new TextEncoder();
 const decode=new TextDecoder("utf-8",{fatal:true});
@@ -122,11 +124,14 @@ export async function handleRequest(request,env,deps={}){
       if(!(await verify(body.turnstileToken,request,env)))return fail("verification_failed",403,origin);
       const requestId="REQ-"+crypto.randomUUID().replace(/-/g,"").toUpperCase().slice(0,20);
       const sealed=await encryptPayload(value,requestId,env.DATA_ENCRYPTION_KEY);
-      const count=Number(value.adult.apply)+value.children.length;
-      const written=await env.DB.prepare(
-        "INSERT OR IGNORE INTO family_requests (request_id,idempotency_key,request_fingerprint,encrypted_payload,payload_iv,applicant_count) VALUES (?,?,?,?,?,?)"
-      ).bind(requestId,value.idempotencyKey,digest,sealed.encrypted,sealed.iv,count).run();
-      if(written.meta?.changes===1)return json(publicReceipt(requestId),202,origin);
+      // All applicant indexes are committed with the encrypted parent record,
+      // or none of them are. Requires migrations 0001 and 0002.
+      const bundle=buildRegistrationBatch(env.DB,{
+        requestId,value,fingerprint:digest,sealed
+      });
+      const written=await env.DB.batch(bundle.statements);
+      const outcome=checkRegistrationBatch(written,bundle.applicants.length);
+      if(outcome==="created")return json(publicReceipt(requestId),202,origin);
       // Unique constraint handles concurrent submissions atomically, including retries.
       const retry=await env.DB.prepare("SELECT request_id, request_fingerprint FROM family_requests WHERE idempotency_key=?")
         .bind(value.idempotencyKey).first();
