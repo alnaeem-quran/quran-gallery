@@ -4,6 +4,7 @@
  */
 import contract from "./registration-contract.cjs";
 import storage from "./registration-storage.cjs";
+import {handleAdminRequest} from "./admin-api.mjs";
 const {buildRegistrationBatch,checkRegistrationBatch}=storage;
 const {validateFamilyRequest,publicReceipt}=contract;
 const encoder=new TextEncoder();
@@ -78,6 +79,8 @@ function submissionReady(env){
   return env.DATA_ENCRYPTION_KEY!==env.DATA_HMAC_KEY;
 }
 export async function handleRequest(request,env,deps={}){
+  if(new URL(request.url).pathname.startsWith("/api/admin/"))
+    return handleAdminRequest(request,env,deps);
   const origin=validOrigin(request,env);
   const url=new URL(request.url);
   const path=url.pathname;
