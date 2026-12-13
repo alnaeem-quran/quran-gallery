@@ -1,0 +1,29 @@
+name: Wanseetu content validation
+on:
+  push:
+    branches:
+      - feature/wanseetu-platform-foundation
+    paths:
+      - 'wanseetu-platform/data/**'
+      - 'wanseetu-platform/scripts/validate-content.cjs'
+      - '.github/workflows/wanseetu-content-check.yml'
+  pull_request:
+    paths:
+      - 'wanseetu-platform/data/**'
+      - 'wanseetu-platform/scripts/validate-content.cjs'
+      - '.github/workflows/wanseetu-content-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-public-content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate councils and confirmed readings
+        run: node wanseetu-platform/scripts/validate-content.cjs
