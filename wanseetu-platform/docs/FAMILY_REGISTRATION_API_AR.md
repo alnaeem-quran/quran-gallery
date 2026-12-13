@@ -20,7 +20,7 @@
   "idempotencyKey": "49b055c0-e835-4ad5-853c-155a200327bc",
   "guardian": {
     "fullName": "ولي أمر تجريبي",
-    "phone": "+973 3900 2212"
+    "phone": "+973 0000 0000"
   },
   "adult": {
     "apply": true,
