@@ -67,6 +67,61 @@ async function loadPublishedMajalis(){
 $('#majlisSearch').addEventListener('input',renderMajalis);
 loadPublishedMajalis();
 
+/* Public events and seasons are content only; no student records or private forms. */
+let publicEvents=[],seasons=[];
+function publicEvent(e){
+  return e&&e.status==='published'&&e.verified===true&&e.publicationConsent===true&&
+    typeof e.title==='string'&&e.title.trim()&&
+    typeof e.startsAt==='string'&&!Number.isNaN(Date.parse(e.startsAt))&&
+    typeof e.venue==='string'&&e.venue.trim()&&
+    typeof e.sourceNote==='string'&&e.sourceNote.trim();
+}
+function renderArchive(){
+  const root=$('#seasonArchive');root.replaceChildren();
+  const archives=seasons.filter(s=>s.status==='archived');
+  if(!archives.length){root.append(textNode('p','لا يتوفر أرشيف معتمد للنشر حاليًا.'));return;}
+  archives.sort((a,b)=>a.year-b.year).forEach(season=>{
+    const card=textNode('article','','card');
+    card.append(textNode('h3',season.title));
+    card.append(textNode('p',season.description||'تفاصيل الموسم بانتظار التوثيق.'));
+    if(season.verified!==true)card.append(textNode('span','أرشيف قيد التوثيق','tag'));
+    root.append(card);
+  });
+}
+function renderEvents(){
+  const root=$('#eventResults');root.replaceChildren();
+  const query=$('#eventSearch').value.trim().toLocaleLowerCase('ar');
+  const season=$('#eventSeasonFilter').value;
+  const data=publicEvents.filter(e=>(season==='all'||e.seasonId===season)&&
+    (e.title+' '+e.venue+' '+(e.description||'')).toLocaleLowerCase('ar').includes(query));
+  data.sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
+  if(!data.length){root.append(textNode('p','لا توجد فعاليات معتمدة مطابقة للبحث حاليًا.'));return;}
+  const format=new Intl.DateTimeFormat('ar-BH',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Bahrain'});
+  data.forEach(e=>{
+    const card=textNode('article','','card');
+    card.append(textNode('h3',e.title));
+    card.append(textNode('p','الموعد: '+format.format(new Date(e.startsAt))));
+    card.append(textNode('p','المكان: '+e.venue));
+    if(e.description)card.append(textNode('p',e.description));
+    root.append(card);
+  });
+}
+async function loadEvents(){
+  try{
+    const response=await fetch('./data/events.json',{cache:'no-store'});
+    if(!response.ok)throw new Error('not found');
+    const data=await response.json();
+    seasons=Array.isArray(data.seasons)?data.seasons.filter(s=>s&&typeof s.id==='string'&&typeof s.title==='string'):[];
+    publicEvents=Array.isArray(data.events)?data.events.filter(publicEvent):[];
+  }catch(_err){seasons=[];publicEvents=[];}
+  const select=$('#eventSeasonFilter');
+  seasons.forEach(s=>{const option=document.createElement('option');option.value=s.id;option.textContent=s.title;select.append(option);});
+  renderArchive();renderEvents();
+}
+$('#eventSearch').addEventListener('input',renderEvents);
+$('#eventSeasonFilter').addEventListener('change',renderEvents);
+loadEvents();
+
 const adult=$('#forAdult'),child=$('#forChild'),childList=$('#childrenList'),addChild=$('#addChild');
 let childSequence=0;
 function createChild(){
