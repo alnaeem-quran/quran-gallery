@@ -5,7 +5,7 @@ const courses=new Set(["ADULT-A","CHILD-A","CHILD-B"]);
 const sample=()=>({
  schemaVersion:1,
  idempotencyKey:"49b055c0-e835-4ad5-853c-155a200327bc",
- guardian:{fullName:"ولي أمر تجريبي",phone:"+973 3900 2212"},
+ guardian:{fullName:"ولي أمر تجريبي",phone:"+973 0000 0000"},
  adult:{apply:true,courseId:"ADULT-A"},
  children:[{fullName:"طالب تجريبي أول",courseId:"CHILD-A"},{fullName:"طالب تجريبي ثان",courseId:"CHILD-B"}],
  consent:{privacyAccepted:true,guardianDeclarationAccepted:true}
@@ -15,7 +15,7 @@ test("accepts independent family applications and normalizes Bahrain phone",()=>
  const r=validate(sample());
  assert.equal(r.ok,true);
  assert.equal(r.value.children.length,2);
- assert.equal(r.value.guardian.phone,"39002212");
+ assert.equal(r.value.guardian.phone,"00000000");
  assert.equal(r.value.children[1].courseId,"CHILD-B");
 });
 test("accepts guardian-only applicant with children",()=>{
@@ -46,9 +46,9 @@ test("rejects missing request idempotency key",()=>{
  const p=sample();p.idempotencyKey="same-key";assert.ok(validate(p).errors.includes("invalid_idempotency_key"));
 });
 test("normalPhone accepts eight-digit Bahrain inputs and rejects unexpected lengths",()=>{
- assert.equal(normalPhone("+973 3900 2212"),"39002212");
- assert.equal(normalPhone("39002212"),"39002212");
- assert.equal(normalPhone("00973 39002212"),"");
+ assert.equal(normalPhone("+973 0000 0000"),"00000000");
+ assert.equal(normalPhone("00000000"),"00000000");
+ assert.equal(normalPhone("00973 0000 0000"),"");
 });
 test("public receipt never includes personal names or phone",()=>{
  const r=publicReceipt("REQ-2027-00001");
