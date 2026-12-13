@@ -15,32 +15,56 @@ const family=()=>({
   consent:{privacyAccepted:true,guardianDeclarationAccepted:true}
 });
 function db(){
- const rows=new Map(),catalog=[{course_id:"ADULT-A",title:"Adults test",audience:"adult"},{course_id:"CHILD-A",title:"Children test",audience:"child"}];
+ const rows=new Map(),applicants=new Map(),catalog=[{course_id:"ADULT-A",title:"Adults test",audience:"adult"},{course_id:"CHILD-A",title:"Children test",audience:"child"}];
+ const state={batchCalls:0,failApplicantInsert:false,hideExistingOnce:false};
  return {
-  rows,catalog,
+  rows,applicants,catalog,state,
   prepare(sql){
     let values=[];
     const chain={
+      sql,
       bind(...args){values=args;return chain;},
+      values(){return values;},
       async all(){
-        if(sql.includes("FROM courses")){
-          const result=sql.includes("ORDER BY title")?catalog.map(c=>({...c})):catalog.map(c=>({...c}));
-          return {results:result};
-        }
+        if(sql.includes("FROM courses"))return {results:catalog.map(c=>({...c}))};
         throw Error("unexpected SQL all");
       },
       async first(){
-        if(sql.includes("FROM family_requests"))return rows.get(values[0])||null;
+        if(sql.includes("FROM family_requests")){
+          if(state.hideExistingOnce){state.hideExistingOnce=false;return null;}
+          return rows.get(values[0])||null;
+        }
         throw Error("unexpected SQL first");
-      },
-      async run(){
-        if(!sql.includes("INSERT OR IGNORE"))throw Error("unexpected SQL run");
-        if(rows.has(values[1]))return {meta:{changes:0}};
-        rows.set(values[1],{request_id:values[0],request_fingerprint:values[2],encrypted_payload:values[3],payload_iv:values[4],applicant_count:values[5]});
-        return {meta:{changes:1}};
       }
     };
     return chain;
+  },
+  async batch(statements){
+    state.batchCalls++;
+    // A transactional fake: work against copies, commit only if all statements succeed.
+    const pendingRows=new Map(rows),pendingApplicants=new Map(applicants);
+    const results=[];
+    for(const stmt of statements){
+      const values=stmt.values(),sql=stmt.sql;
+      if(sql.startsWith("INSERT OR IGNORE INTO family_requests")){
+        if(pendingRows.has(values[1])){results.push({meta:{changes:0}});continue;}
+        pendingRows.set(values[1],{request_id:values[0],request_fingerprint:values[2],encrypted_payload:values[3],payload_iv:values[4],applicant_count:values[5]});
+        results.push({meta:{changes:1}});
+      }else if(sql.startsWith("INSERT INTO family_applicants")){
+        if(state.failApplicantInsert)throw Error("injected DB write failure");
+        const [id,index,kind,course,requestId,idempotencyKey,digest]=values;
+        const family=pendingRows.get(idempotencyKey);
+        if(!family||family.request_id!==requestId||family.request_fingerprint!==digest){
+          results.push({meta:{changes:0}});continue;
+        }
+        if(pendingApplicants.has(id))throw Error("duplicate applicant id");
+        pendingApplicants.set(id,{applicant_id:id,request_id:requestId,applicant_index:index,kind,course_id:course,review_status:"pending_review"});
+        results.push({meta:{changes:1}});
+      }else throw Error("unexpected batch SQL");
+    }
+    rows.clear();for(const [k,v] of pendingRows)rows.set(k,v);
+    applicants.clear();for(const [k,v] of pendingApplicants)applicants.set(k,v);
+    return results;
   }
  };
 }
@@ -131,4 +155,57 @@ test("does not respond on nonexistent admin routes",async()=>{
  const env=envWithDb(),fetch=await handler();
  const result=await fetch(new Request("https://api.example.invalid/api/admin/requests"),env);
  assert.equal(result.status,404);
+});
+
+test("creates one encrypted family with separately indexed adult and child",async()=>{
+ const env=envWithDb(),handlerFn=await handler();
+ const response=await handlerFn(post(family()),env,{verifyTurnstile:async()=>true});
+ assert.equal(response.status,202);
+ assert.equal(env.DB.applicants.size,2);
+ const list=[...env.DB.applicants.values()];
+ assert.deepEqual(list.map(x=>x.kind),["adult","child"]);
+ assert.deepEqual(list.map(x=>x.applicant_index),[0,1]);
+ assert.deepEqual(list.map(x=>x.course_id),["ADULT-A","CHILD-A"]);
+ assert.ok(list.every(x=>typeof x.request_id==="string"&&x.request_id.startsWith("REQ-")));
+ assert.ok(!JSON.stringify(list).includes("ولي أمر تجريبي"));
+ assert.ok(!JSON.stringify(list).includes("00000000"));
+});
+test("does not store partial family when one applicant insert fails",async()=>{
+ const env=envWithDb(),handlerFn=await handler();
+ env.DB.state.failApplicantInsert=true;
+ const response=await handlerFn(post(family()),env,{verifyTurnstile:async()=>true});
+ assert.equal(response.status,503);
+ assert.equal(env.DB.rows.size,0);
+ assert.equal(env.DB.applicants.size,0);
+});
+test("retry has no duplicate applicant index rows",async()=>{
+ const env=envWithDb(),handlerFn=await handler();
+ const first=await handlerFn(post(family()),env,{verifyTurnstile:async()=>true});
+ assert.equal(first.status,202);
+ const second=await handlerFn(post(family()),env,{verifyTurnstile:async()=>true});
+ assert.equal(second.status,200);
+ assert.equal(env.DB.applicants.size,2);
+ assert.equal(env.DB.state.batchCalls,1);
+});
+test("simulated concurrent idempotency collision cannot index duplicate applicant rows",async()=>{
+ const env=envWithDb(),handlerFn=await handler();
+ assert.equal((await handlerFn(post(family()),env,{verifyTurnstile:async()=>true})).status,202);
+ env.DB.state.hideExistingOnce=true;
+ const next=await handlerFn(post(family()),env,{verifyTurnstile:async()=>true});
+ assert.equal(next.status,200);
+ assert.equal(env.DB.applicants.size,2);
+ assert.equal(env.DB.rows.size,1);
+ assert.equal(env.DB.state.batchCalls,2);
+});
+test("children only and adult only are each indexed correctly",async()=>{
+ const handlerFn=await handler();
+ for(const apply of [true,false]){
+  const env=envWithDb(),v=family();
+  if(apply)v.children=[];
+  else v.adult={apply:false};
+  const response=await handlerFn(post(v),env,{verifyTurnstile:async()=>true});
+  assert.equal(response.status,202);
+  assert.equal(env.DB.applicants.size,1);
+  assert.equal([...env.DB.applicants.values()][0].kind,apply?"adult":"child");
+ }
 });
