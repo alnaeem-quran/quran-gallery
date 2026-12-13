@@ -9,7 +9,7 @@ const hmacKey=Buffer.alloc(32,22).toString("base64");
 const UUID="49b055c0-e835-4ad5-853c-155a200327bc";
 const family=()=>({
   schemaVersion:1,idempotencyKey:UUID,
-  guardian:{fullName:"ولي أمر تجريبي",phone:"+973 3900 2212"},
+  guardian:{fullName:"ولي أمر تجريبي",phone:"+973 0000 0000"},
   adult:{apply:true,courseId:"ADULT-A"},
   children:[{fullName:"طالب تجريبي أول",courseId:"CHILD-A"}],
   consent:{privacyAccepted:true,guardianDeclarationAccepted:true}
@@ -81,8 +81,8 @@ test("valid submission stores AES-GCM ciphertext and no clear personal data",asy
  const record=[...env.DB.rows.values()][0];
  assert.equal(record.applicant_count,2);
  assert.ok(!JSON.stringify(record).includes("ولي أمر تجريبي"));
- assert.ok(!JSON.stringify(record).includes("39002212"));
- assert.ok(!JSON.stringify(receipt).includes("39002212"));
+ assert.ok(!JSON.stringify(record).includes("00000000"));
+ assert.ok(!JSON.stringify(receipt).includes("00000000"));
  assert.ok(record.encrypted_payload.length>40);
  assert.ok(record.payload_iv.length>=16);
 });
