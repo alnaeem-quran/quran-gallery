@@ -67,9 +67,21 @@ async function decideApplicant(db,identity,input){
  const audit=db.prepare(
    "INSERT INTO review_audit (audit_id,request_id,applicant_id,from_status,to_status,decision_reason_code,reviewer_subject_hash) SELECT ?,request_id,applicant_id,?,?,?,? FROM family_applicants WHERE applicant_id=? AND changes()=1"
  ).bind(auditId,expectedStatus,toStatus,transition.reasonCode,auth.subjectHash,applicantId);
- const result=await db.batch([update,audit]);
+ // Recalculate the family's overall status after the audit is inserted.
+ // This conditional statement touches the family only if the preceding
+ // audit INSERT succeeded. D1 runs the entire batch as a transaction.
+ const aggregate=db.prepare(
+   "UPDATE family_requests SET review_status=CASE "+
+     "WHEN NOT EXISTS (SELECT 1 FROM family_applicants WHERE request_id=family_requests.request_id AND review_status!='approved') THEN 'approved' "+
+     "WHEN NOT EXISTS (SELECT 1 FROM family_applicants WHERE request_id=family_requests.request_id AND review_status!='rejected') THEN 'rejected' "+
+     "WHEN EXISTS (SELECT 1 FROM family_applicants WHERE request_id=family_requests.request_id AND review_status='needs_info') THEN 'needs_info' "+
+     "ELSE 'pending_review' END, updated_at=CURRENT_TIMESTAMP "+
+     "WHERE request_id=(SELECT request_id FROM family_applicants WHERE applicant_id=?) AND changes()=1"
+ ).bind(applicantId);
+ const result=await db.batch([update,audit,aggregate]);
  if(result?.[0]?.meta?.changes!==1)return {ok:false,error:"conflict_or_not_found"};
  if(result?.[1]?.meta?.changes!==1)throw Error("audit_not_committed");
+ if(result?.[2]?.meta?.changes!==1)throw Error("family_status_not_committed");
  return {ok:true,applicantId,status:toStatus,reasonCode:transition.reasonCode};
 }
 module.exports={authorize,listRequestSummaries,getReviewSummary,decideApplicant};
