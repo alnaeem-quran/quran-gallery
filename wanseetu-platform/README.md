@@ -29,6 +29,9 @@
 - `docs/EVENTS_MANAGEMENT_AR.md`: خطوات استعمال محرر الفعاليات.
 - `backend/registration-contract.cjs`: تحقق شكلي خادمي لطلب التسجيل العائلي.
 - `backend/worker.mjs`: تنفيذ أولي لخدمة تسجيل Cloudflare Worker غير منشورة، مع تشفير خادمي وحماية Turnstile.
+- `backend/registration-storage.cjs`: يربط إدخال الأسرة المشفرة بفهرس كل متقدم في معاملة D1 واحدة مع التعامل مع تضارب مفاتيح الطلب.
+- تحديث `backend/worker.mjs` و`backend/review-service.cjs`: إدراج المتقدمين آليًا وحساب حالة الأسرة عند قرارات المراجعة.
+- تم فحص التغييرات باستخدام محاكاة D1 في GitHub Actions فقط؛ لا توجد بيئة بيانات مستضافة أو اختبارات تكامل فعلية بعد.
 - `backend/migrations/0001_private_registration.sql`: جداول D1 خاصة للدورات وطلبات الأسر المشفرة، ليست جزءًا من الجدول المركزي.
 - `backend/wrangler.example.toml`: مثال إعداد لا يحتوي على أسرار أو معرف قاعدة بيانات فعلي.
 - `backend/README_AR.md`: المتطلبات الإدارية والأمنية اللازمة قبل نشر الخدمة.
