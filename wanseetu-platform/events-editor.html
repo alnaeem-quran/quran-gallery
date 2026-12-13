@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>محرر فعاليات وأنصتوا – أداة محلية</title>
+<style>
+:root{--g:#153f33;--gold:#c09a53;--bg:#f7f5ef;--line:#d6dfd7}*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 system-ui,Tahoma,sans-serif;background:var(--bg);color:#183b30}header{background:var(--g);color:white;padding:18px 5%}h1{font-size:1.55rem;margin:0}main{max-width:1050px;margin:auto;padding:24px 4%}
+.notice{padding:12px 18px;background:#fff4dd;border-right:4px solid var(--gold);border-radius:9px;margin-bottom:18px}.layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.panel{padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px}label{display:block;font-weight:650;margin:10px 0 3px}
+input:not([type=file]):not([type=checkbox]),select,textarea{width:100%;border:1px solid #aebeb1;border-radius:8px;padding:10px;font:inherit;color:inherit;background:#fff}textarea{min-height:85px}
+button,.filebutton{font:inherit;border:0;border-radius:9px;background:var(--g);color:white;padding:10px 14px;cursor:pointer}
+button.secondary,.filebutton{background:#e7ebe5;color:var(--g);border:1px solid var(--line)}
+button[disabled]{opacity:.5;cursor:default}.controls{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.list button{background:#f5faf7;color:var(--g);border:1px solid var(--line);text-align:right}.list button[aria-current=true]{border-color:#245a47;background:#dfefe6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;align-items:center;gap:10px;margin:10px 0}.check label{margin:0}
+.message{white-space:pre-wrap;background:#e6f1e9;padding:11px 15px;border-radius:9px;margin-bottom:14px}.message.error{background:#ffe5e0;color:#802f25}
+small{color:#64796e}[hidden]{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:650px){.layout,.row{grid-template-columns:1fr}}
+</style></head>
+<body><header><h1>إدارة فعاليات ومواسم وأنصتوا</h1>أداة تحرير محلية – لا تحتاج Apps Script</header>
+<main><div class="notice"><b>تنبيه:</b> حمّل ملف <code>events.json</code> من المشروع ثم افتحه هنا. لا تُحفظ المدخلات على الإنترنت، ولا يُنشَر شيء حتى ترفع الملف المعتمد إلى GitHub. لا تستخدم هذه الأداة لتسجيل متطوعين أو طلاب أو بيانات أشخاص.</div>
+<div class="controls"><label for="fileInput" class="filebutton">اختيار events.json</label><input type="file" id="fileInput" accept=".json,application/json" hidden><button id="newEvent" type="button" class="secondary" disabled>إضافة فعالية</button><button id="export" type="button" disabled>تنزيل ملف المراجعة</button></div>
+<div class="message" id="message" role="status" aria-live="polite">لم يتم فتح ملف حتى الآن.</div>
+<div class="layout"><aside class="panel"><h2>الفعاليات <small id="total"></small></h2><label for="filter">بحث</label><input id="filter" disabled placeholder="اسم الفعالية أو المكان"><div class="list" id="list"></div></aside>
+<section class="panel"><div id="empty">اختر ملف البيانات ثم أضف فعالية أو اختر فعالية موجودة.</div><form id="form" hidden>
+<h2>بيانات الفعالية</h2><label for="title">الاسم</label><input id="title" maxlength="180" required>
+<label for="description">الوصف العام</label><textarea id="description"></textarea>
+<div class="row"><div><label for="venue">المكان</label><input id="venue" placeholder="اسم المكان المعتمد"></div><div><label for="seasonId">الموسم</label><select id="seasonId"></select></div></div>
+<div class="row"><div><label for="date">تاريخ الفعالية</label><input id="date" type="date"></div><div><label for="clock">الوقت المحلي في البحرين</label><input id="clock" type="time"></div></div>
+<div class="row"><div><label for="status">حالة النشر</label><select id="status"><option value="draft">مسودة</option><option value="pending_review">بانتظار المراجعة</option><option value="published">معتمدة للنشر</option><option value="cancelled">ملغاة</option><option value="completed">منتهية</option><option value="archived">مؤرشفة</option></select></div><div><label for="sourceNote">مصدر التوثيق</label><input id="sourceNote" placeholder="من أكد المعلومات؟"></div></div>
+<div class="check"><input type="checkbox" id="verified"><label for="verified">تم التحقق من الموعد والبيانات</label></div>
+<div class="check"><input type="checkbox" id="publicationConsent"><label for="publicationConsent">تم اعتماد نشر المعلومات</label></div>
+<div class="controls"><button type="submit">حفظ التعديل في الذاكرة</button><button id="discard" class="secondary" type="button">إلغاء التعديل الحالي</button></div>
+<small>المعلومات المحفوظة في الذاكرة مؤقتة حتى تضغط زر تنزيل الملف. لا يتم إرسال البيانات من هذه الصفحة.</small>
+</form></section></div></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),fields=["title","description","venue","seasonId","status","sourceNote"],bools=["verified","publicationConsent"];
+let data=null,selected=-1,dirty=false;
+function notice(msg,err=false){$("#message").textContent=msg;$("#message").classList.toggle("error",err);}
+const validDate=d=>typeof d==="string"&&/^\d{4}-\d\d-\d\d$/.test(d)&&!Number.isNaN(Date.parse(d+"T00:00:00Z"))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d;
+const makeId=()=> "event-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
+function validate(e){
+ const errs=[];
+ if(!e.id||!/^[a-zA-Z0-9_-]+$/.test(e.id))errs.push("معرف الفعالية غير صالح");
+ if(e.seasonId&&!data.seasons.some(s=>s.id===e.seasonId))errs.push("الموسم المختار غير موجود");
+ if(e.status==="published"){
+ if(!e.title.trim())errs.push("اسم الفعالية مطلوب");
+ if(!e.venue.trim())errs.push("مكان الفعالية مطلوب");
+ if(!e.sourceNote.trim())errs.push("مصدر التوثيق مطلوب");
+ if(e.verified!==true||e.publicationConsent!==true)errs.push("لا يمكن النشر دون تحقق وموافقة");
+ if(!e.startsAt||Number.isNaN(Date.parse(e.startsAt))||!/[+-]\d\d:\d\d$/.test(e.startsAt))errs.push("التاريخ والوقت مطلوبان");
+ }
+ return errs;
+}
+function getEdited(){
+ const e={...data.events[selected]};
+ fields.forEach(k=>e[k]=$("#"+k).value.trim());
+ bools.forEach(k=>e[k]=$("#"+k).checked);
+ const date=$("#date").value,clock=$("#clock").value;
+ e.startsAt=date&&clock?date+"T"+clock+":00+03:00":"";
+ return e;
+}
+function showList(){
+ const list=$("#list");list.replaceChildren();
+ const query=$("#filter").value.trim().toLocaleLowerCase("ar");
+ data.events.forEach((event,i)=>{
+ if(!(event.title+" "+event.venue).toLocaleLowerCase("ar").includes(query))return;
+ const button=document.createElement("button");button.type="button";button.textContent=event.title||"فعالية جديدة";if(i===selected)button.setAttribute("aria-current","true");
+ button.addEventListener("click",()=>choose(i));list.append(button);
+ });
+ $("#total").textContent="("+data.events.length+")";
+}
+function choose(index){
+ if(dirty&&!confirm("يوجد تعديل غير محفوظ. هل تريد الانتقال دون حفظه؟"))return;
+ selected=index;dirty=false;
+ $("#empty").hidden=true;$("#form").hidden=false;
+ const e=data.events[index];
+ fields.forEach(k=>$("#"+k).value=e[k]||"");
+ bools.forEach(k=>$("#"+k).checked=e[k]===true);
+ const match=/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)/.exec(e.startsAt||"");
+ $("#date").value=match?.[1]||"";$("#clock").value=match?.[2]||"";
+ showList();
+}
+$("#fileInput").addEventListener("change",async ()=>{
+ const file=$("#fileInput").files?.[0];if(!file)return;
+ if(file.size>1000000){notice("الملف كبير جدًا بالنسبة إلى جرد الفعاليات العامة.",true);return;}
+ try{
+ const x=JSON.parse(await file.text());
+ if(!x||!Array.isArray(x.events)||!Array.isArray(x.seasons))throw Error("ملف غير صالح، يجب أن يحتوي على seasons وevents");
+ if(x.seasons.some(s=>!s||typeof s.id!=="string"||typeof s.title!=="string")||x.events.some(e=>!e||typeof e.id!=="string"))throw Error("سجلات غير صالحة");
+ data=x;selected=-1;dirty=false;
+ const seasons=$("#seasonId");seasons.replaceChildren();
+ const no=document.createElement("option");no.value="";no.textContent="فعالية عامة (لا موسم)";seasons.append(no);
+ x.seasons.forEach(s=>{const opt=document.createElement("option");opt.value=s.id;opt.textContent=s.title;seasons.append(opt);});
+ $("#empty").hidden=false;$("#form").hidden=true;$("#filter").disabled=false;$("#newEvent").disabled=false;$("#export").disabled=false;showList();
+ notice("تم تحميل "+x.events.length+" فعالية و"+x.seasons.length+" مواسم. التعديلات محلية.");
+ }catch(e){notice("تعذر فتح ملف الفعاليات: "+e.message,true);}
+});
+$("#filter").addEventListener("input",showList);
+$("#newEvent").addEventListener("click",()=>{
+ if(!data)return;if(dirty&&!confirm("تجاهل التعديل الجاري؟"))return;
+ data.events.push({id:makeId(),title:"فعالية جديدة",description:"",venue:"",seasonId:"",startsAt:"",status:"draft",sourceNote:"",verified:false,publicationConsent:false});
+ dirty=false;choose(data.events.length-1);notice("تمت إضافة فعالية كمسودة. لن تظهر في الموقع قبل اعتمادها.");
+});
+$("#form").addEventListener("input",()=>{dirty=true;});
+$("#form").addEventListener("change",()=>{dirty=true;});
+$("#form").addEventListener("submit",e=>{
+ e.preventDefault();if(selected<0)return;
+ const item=getEdited(),errors=validate(item);
+ if(errors.length){notice("تعذر الحفظ:\n"+errors.join("\n"),true);return;}
+ data.events[selected]=item;dirty=false;showList();notice("تم حفظ الفعالية مؤقتًا. لتنزيل التعديلات، اضغط زر التنزيل.");
+});
+$("#discard").addEventListener("click",()=>{if(selected>=0){dirty=false;choose(selected);notice("تم تجاهل التعديل الجاري.");}});
+$("#export").addEventListener("click",()=>{
+ if(!data)return;if(dirty){notice("احفظ بيانات الفعالية في الذاكرة أولًا.",true);return;}
+ const seen=new Set(),errors=[];
+ data.events.forEach((event,i)=>{
+ if(seen.has(event.id))errors.push("معرف متكرر للفعالية رقم "+(i+1));seen.add(event.id);
+ errors.push(...validate(event).map(s=>"الفعالية "+(i+1)+": "+s));
+ });
+ if(errors.length){notice("ملف غير جاهز للتنزيل:\n"+errors.join("\n"),true);return;}
+ data.updatedAt=new Date().toISOString().slice(0,10);
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="events-reviewed.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ notice("تم تنزيل ملف المراجعة. لا يوجد نشر تلقائي؛ ارفعه إلى GitHub بعد تدقيقه.");
+});
+</script></body></html>
