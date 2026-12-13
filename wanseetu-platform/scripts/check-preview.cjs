@@ -35,7 +35,8 @@ for(const file of ["editor.html","events-editor.html","review-demo.html"]){
  const match=page.match(/<script>([\s\S]*?)<\/script>/);
  if(!match){issues.push("Missing editor script: "+file);continue;}
  try{new vm.Script(match[1],{filename:file});}catch(err){issues.push("Invalid editor JS in "+file+": "+err.message);}
- if(!page.includes("type=\"file\""))issues.push("Missing local JSON file picker: "+file);
+ if(file!=="review-demo.html"&&!page.includes("type=\"file\""))issues.push("Missing local JSON file picker: "+file);
+ if(file==="review-demo.html"&&(/\bfetch\s*\(|\blocalStorage\b|\bsessionStorage\b/.test(match[1])))issues.push("Reviewer demo must not access network or browser storage.");
 }
 if(issues.length){console.error("Preview check failed:\n"+issues.map(x=>" - "+x).join("\n"));process.exit(1);}
 console.log("Preview check passed: "+needed.length+" DOM references, "+ids.size+" HTML IDs, "+json.majalis.length+" council drafts.");
