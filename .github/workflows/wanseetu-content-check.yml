@@ -33,6 +33,8 @@ jobs:
         run: node --test wanseetu-platform/tests/registration-contract.test.cjs
       - name: Test encrypted private registration Worker
         run: node --test wanseetu-platform/tests/worker.test.cjs
+      - name: Test independent applicant review decisions
+        run: node --test wanseetu-platform/tests/review-contract.test.cjs
       - name: Build disposable static preview
         run: node wanseetu-platform/scripts/check-preview.cjs --copy
       - name: Verify output files
