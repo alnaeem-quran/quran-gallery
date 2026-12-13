@@ -25,8 +25,22 @@ const stages=[
 ['⛸️','صالة التزلج على الجليد','تجارب التزلج واللحظات الختامية',41,13],
 ['📸','ذكريات إضافية','صور ومقاطع لم يُحدد توقيتها بدقة',0,0]];
 const $=id=>document.getElementById(id),valid=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{20,100}$/.test(id);
-const ids=new URLSearchParams(location.hash.slice(1)).get('album')?.split(',')||[];
-const enabled=ids.length===12&&ids.every(valid);
+const params=new URLSearchParams(location.hash.slice(1));
+let ids=params.get('album')?.split(',')||[];
+let enabled=ids.length===12&&ids.every(valid);
+const shortConfig={"iv":"7d14fc989d9df7a6718aef41","ciphertext":"bfe7e13a537c8f34337a491cb1b40daabed9bf0ca8a0aa4abd4a746a62fcd2e42a0e522a735d3a7acf95213d16d332a4f07864f0beff3df8172e5cab48310466f4aaf3cf0e9114c299701a6882047907c5ae8797326d58312f163d089326d88159312995155480068b488188b0658db7aa2b8a83ae73918b8e7bcf8589b4af1218c1733052b2a268357bf20a9e8c763d1d1b42e9fef5fb87c9bd51a4440a481ee1d98763cac2612751dab511a47780d2cf9c4ccb2d0a473045278dae3d6de87be7ac23452152a8649f43caf61e72e4878a8fbc8f78588373b0b710a1a73154d326a86cbf3dd14552151ef25864a8f8f847e82a6b2073f313984f2adaf5d7551cb36e967ae9bd5b1fcdc317c14456b6d5d1a0e63df04f95fca89da9e1121d8e5baed5a89201f1e4d939147a4b170a5502cf2a9f8dac69ef1ba6649a89fda91682d0bf78c1bc9a549a7895e70a3bf64516555da2a50179d8269cbd00f42cb0e142097fd6d13cba76ff42281dc8b08fb37edbfa4fd5dc9ff164b138c21874726f5fd61ecc0a459b5b5a14795efaada8017bfd455487b03b13c6c9770ddfe9f885f9a309b7a6ba957c46e3595e00ad39864ec9d61959f4ac51638bd1327a127e280f88"};
+const albumKey=()=>ids[0].slice(0,16)+ids[1].slice(0,16);
+async function unlockShort(){
+ const token=params.get('k');
+ if(!token||!(/^[A-Za-z0-9_-]{32}$/).test(token))return false;
+ try{
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(token),'AES-GCM',false,['decrypt']);
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(shortConfig.iv)},key,bytes(shortConfig.ciphertext));
+  const result=JSON.parse(new TextDecoder().decode(clear));
+  if(!Array.isArray(result)||result.length!==12||!result.every(valid)||result[0].slice(0,16)+result[1].slice(0,16)!==token)return false;
+  ids=result;enabled=true;return true;
+ }catch{return false;}
+}
 let data=null,stage=0,kind=0,pos=0,touchX=null;
 const thumb=(id,w=640)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
 const folder=id=>'https://drive.google.com/drive/folders/'+encodeURIComponent(id);
@@ -42,11 +56,22 @@ function showItem(){const id=list()[pos];if(!id)return;$('viewtitle').textConten
 function step(d){const n=pos+d;if(n>=0&&n<list().length){pos=n;showItem();}}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>$('viewer').close();$('viewer').addEventListener('close',()=>$('media').replaceChildren());$('viewer').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(1);}if(e.key==='ArrowRight'){e.preventDefault();step(-1);}});$('media').addEventListener('touchstart',e=>{if(!kind)touchX=e.changedTouches[0].clientX;},{passive:true});$('media').addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45)step(dx<0?1:-1);touchX=null;},{passive:true});
 $('phototab').onclick=()=>{kind=0;renderAlbum();};$('videotab').onclick=()=>{kind=1;renderAlbum();};$('back').onclick=()=>{$('album').hidden=true;$('folderframe').src='about:blank';$('home').hidden=false;$('home').scrollIntoView();};
-const shareURL=()=>location.origin+location.pathname+location.hash;
+const shareURL=()=>location.origin+location.pathname+(enabled?'#k='+albumKey():location.hash);
 $('wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent('معرض ذكرياتنا | رحلة دلمونيا – لجنة النعيم لعلوم القرآن\n'+shareURL()),'_blank','noopener,noreferrer');};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL());$('toast').textContent='تم نسخ رابط المعرض.';}catch{$('toast').textContent='انسخ الرابط من شريط العنوان.';}};
-$('gate').hidden=enabled;$('sharebar').hidden=!enabled;homeCards();
+function refreshAccess(){$('gate').hidden=enabled;$('sharebar').hidden=!enabled;homeCards();}
 const bytes=hex=>new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16)));
 async function load(){if(!enabled)return;$('loadstatus').hidden=false;try{const r=await fetch('album-v4.enc.json',{cache:'no-cache'});if(!r.ok)throw Error('index');const enc=await r.json();if(enc.version!==2||enc.cipher!=='AES-256-CTR')throw Error('version');const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(ids[0].slice(0,16)+ids[1].slice(0,16)),{name:'AES-CTR'},false,['decrypt']);const clear=await crypto.subtle.decrypt({name:'AES-CTR',counter:bytes(enc.counter),length:128},key,bytes(enc.data));const obj=JSON.parse(new TextDecoder().decode(clear));if(obj.version!==2||!Array.isArray(obj.lists)||obj.lists.length!==12||obj.lists.some((a,i)=>!Array.isArray(a)||a.length!==stages[Math.floor(i/2)][3+i%2]||!a.every(valid))||!Array.isArray(obj.cover)||obj.cover.length!==6)throw Error('data');data=obj;$('loadstatus').hidden=true;homeCards();if(!$('album').hidden)renderAlbum();}catch{$('loadstatus').textContent='تصفح المجلدات متاح، لكن فهرس الصور الفردية لم يُحمّل. استخدم المجلد الأصلي عند الحاجة.';}}
-load();window.addEventListener('hashchange',()=>location.reload());
+async function init(){
+ refreshAccess();
+ if(!enabled&&params.has('k')){
+  $('gate').hidden=true;$('loadstatus').hidden=false;
+  const ok=await unlockShort();
+  $('loadstatus').hidden=true;
+  refreshAccess();
+  if(!ok){$('gate').textContent='تعذر فتح رابط المعرض. يرجى استخدام الرابط الكامل الذي أرسلته اللجنة.';return;}
+ }
+ if(enabled)await load();
+}
+init();window.addEventListener('hashchange',()=>location.reload());
 </script></body></html>
