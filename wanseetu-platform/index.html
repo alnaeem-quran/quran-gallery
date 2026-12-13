@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة وأنصتوا | نموذج أولي</title>
+<style>
+:root{--g:#133d33;--g2:#205e4d;--gold:#cba967;--bg:#f8f6f0;--text:#17342d;--muted:#5e6f68;--border:#dce6df}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--text);background:var(--bg);line-height:1.8}
+header{background:var(--g);color:white;padding:14px 5%;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.3rem}nav{display:flex;gap:6px;flex-wrap:wrap}nav button{border:0;background:transparent;color:white;padding:8px 12px;cursor:pointer;border-radius:8px;font:inherit}nav button[aria-current="page"],nav button:hover{background:#ffffff2a}
+main{width:min(1050px,92%);margin:0 auto}section.view{display:none;padding:35px 0}section.view.active{display:block}
+.hero{background:linear-gradient(130deg,#103d31,#236753);color:white;border-radius:18px;padding:50px 7%;text-align:center;margin:22px 0}
+.hero h1{font-size:clamp(2rem,5vw,3.7rem);margin:0}.hero p{color:#ede0bb;max-width:700px;margin:12px auto 23px}
+h2{font-size:1.65rem;margin:8px 0 16px}h3{margin:3px 0 5px}p{margin:8px 0;color:var(--muted)}
+.hero p{color:#f6edda}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:15px}
+.card{background:white;border:1px solid var(--border);border-radius:13px;padding:20px;box-shadow:0 2px 14px #103d3106}
+.card h3{color:var(--g)}.muted{color:var(--muted)}.button{display:inline-block;border:0;border-radius:9px;padding:10px 18px;background:var(--g2);color:white;cursor:pointer;font:inherit;text-decoration:none}.button.secondary{background:var(--gold);color:#17342d}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+label{display:block;font-weight:650;margin:12px 0 3px}input,select,textarea{width:100%;border:1px solid #b6cac0;border-radius:8px;padding:10px;font:inherit;background:white;color:var(--text)}
+fieldset{border:1px solid var(--border);border-radius:12px;margin:18px 0;padding:18px;background:white}legend{font-weight:800}
+.checkline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.checkline input{width:auto}
+.note{padding:12px 16px;border-right:4px solid var(--gold);background:#fff7e9;border-radius:7px;margin:13px 0}
+.tag{display:inline-block;font-size:.8rem;background:#e5f3ec;color:#1d5d47;border-radius:99px;padding:3px 10px}
+footer{padding:25px;text-align:center;background:#e9efe9;color:var(--muted);margin-top:28px}
+ul{padding-right:24px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d2a655;outline-offset:2px}
+@media(max-width:600px){header{position:static}nav button{padding:7px}section.view{padding:20px 0}.hero{padding:35px 18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">۞ وأنصتوا <small style="font-size:.65em;opacity:.8">منصة قرآنية</small></div>
+<nav aria-label="التنقل الأساسي">
+<button data-page="home" aria-current="page">الرئيسية</button>
+<button data-page="majalis">مجالس النعيم</button>
+<button data-page="readings">القراءات</button>
+<button data-page="learn">تعلم القرآن</button>
+<button data-page="season">وأنصتوا 3</button>
+</nav></header>
+<main>
+<section id="home" class="view active">
+<div class="hero"><div class="tag">رمضان 1448 هـ – موسم 2027</div><h1>وَأَنْصِتُوا 3</h1><p>من الإنصات إلى المشاركة والتأثير — اكتشف المجالس القرآنية في النعيم، وابدأ رحلة تعلم القرآن لك ولأبنائك.</p>
+<div class="actions"><button class="button secondary" data-go="learn">سجّل نفسك وأبناءك</button><button class="button" data-go="majalis">استكشف مجالس النعيم</button></div></div>
+<h2>مسارات المنصة</h2><div class="grid">
+<article class="card"><h3>ابدأ رحلتك مع القرآن</h3><p>دروس وحلقات الكبار والأطفال الذكور في مسجد سالم أبو عراق.</p><button class="button" data-go="learn">مسار التسجيل</button></article>
+<article class="card"><h3>دليل مجالس النعيم</h3><p>جميع المجالس والمآتم، سواء كانت مشاركة في الموسم أم لا.</p><button class="button" data-go="majalis">تصفح المجالس</button></article>
+<article class="card"><h3>مواعيد القراءات</h3><p>الختمات والقراءات الجماعية والدورية بعد توثيق مواعيدها.</p><button class="button" data-go="readings">دليل القراءات</button></article>
+<article class="card"><h3>موسم وأنصتوا 3</h3><p>الطلاب والمجالس والفعاليات والتطوع والتفاعل المجتمعي.</p><button class="button" data-go="season">تعرف على الموسم</button></article>
+</div></section>
+<section id="majalis" class="view"><h2>دليل مجالس ومآتم النعيم</h2><p>الظهور في الدليل مستقل عن المشاركة في «وأنصتوا 3».</p>
+<div class="note">هذه صفحة تصميم أولي. سيتم نشر قائمة المجالس وعناوينها وقراءاتها بعد الجرد والتحقق من المعلومات.</div>
+<label for="majlisSearch">ابحث عن مجلس</label><input id="majlisSearch" placeholder="اسم المجلس أو نوعه">
+<div id="majlisResults" class="grid" aria-live="polite"></div></section>
+<section id="readings" class="view"><h2>دليل القراءات القرآنية</h2><p>التعريف بالختمات والقراءات الجماعية والأنشطة القرآنية، وليس فقط فعاليات الموسم.</p>
+<div class="grid">
+<article class="card"><h3>الختمات الرمضانية</h3><p>تظهر هنا المواعيد بعد تأكيدها من المجالس.</p><span class="tag">قيد جمع البيانات</span></article>
+<article class="card"><h3>القراءات الجماعية</h3><p>تظهر أسماء القراء والمجالس والمواعيد بعد المراجعة.</p><span class="tag">قيد التوثيق</span></article>
+<article class="card"><h3>القراءات الدورية</h3><p>توثيق القراءات اليومية والأسبوعية في منطقة النعيم.</p><span class="tag">قيد التوثيق</span></article>
+</div></section>
+<section id="learn" class="view"><h2>ابدأ رحلتك مع القرآن</h2><p>تسجيل عائلي مبدئي للرجال وأبنائهم في حلقات مسجد سالم أبو عراق بالنعيم.</p>
+<div class="note"><strong>معاينة فقط:</strong> لا يحفظ هذا النموذج البيانات ولا يرسلها إلى اللجنة أو النظام المركزي. البرامج الفعلية وحالة فتح التسجيل تُؤخذ لاحقًا من المرجع الرسمي.</div>
+<form id="familyForm" novalidate>
+<fieldset><legend>1. من تريد تسجيله؟</legend>
+<div class="checkline"><input type="checkbox" id="forAdult" checked><label for="forAdult">أريد التسجيل لنفسي</label></div>
+<div class="checkline"><input type="checkbox" id="forChild" checked><label for="forChild">أريد تسجيل أحد أبنائي</label></div></fieldset>
+<fieldset><legend>2. بيانات ولي الأمر</legend>
+<label for="guardian">الاسم الكامل</label><input id="guardian" required autocomplete="name" maxlength="120">
+<label for="phone">رقم التواصل</label><input id="phone" inputmode="tel" type="tel" required maxlength="20" autocomplete="tel">
+<div id="adultFields"><label for="adultCourse">البرنامج المرغوب للكبار</label><select id="adultCourse"><option>أحتاج إلى تحديد المستوى</option><option>التلاوة والتجويد – المستوى الأول</option><option>التلاوة والتجويد – المستوى الثاني</option></select></div>
+</fieldset>
+<fieldset id="childFields"><legend>3. بيانات الابن</legend>
+<label for="childName">اسم الابن</label><input id="childName" maxlength="120">
+<label for="childAge">العمر بالسنوات</label><input id="childAge" type="number" min="3" max="100">
+<label for="childCourse">البرنامج المرغوب للابن</label><select id="childCourse"><option>أحتاج إلى تحديد المستوى</option><option>اقرأ وارتق</option><option>التلاوة الصحيحة</option></select></fieldset>
+<div class="checkline"><input id="consent" type="checkbox"><label for="consent">أفهم أن هذا نموذج تجريبي غير رسمي، وأن التسجيل النهائي يحتاج موافقة اللجنة.</label></div>
+<button type="submit" class="button">معاينة الطلب</button><div id="formResult" role="status" aria-live="polite"></div>
+</form></section>
+<section id="season" class="view"><h2>وأنصتوا 3 — رمضان 2027</h2><p>من الإنصات إلى المشاركة والتأثير.</p>
+<div class="grid">
+<div class="card"><h3>الطلاب سفراء القرآن</h3><p>إشراك الطلاب في التلاوة الجماعية والتدريب والتطوع.</p></div>
+<div class="card"><h3>المجالس المشاركة</h3><p>قسم مستقل عن الدليل الشامل لجميع مجالس المنطقة.</p></div>
+<div class="card"><h3>التدريب القرآني</h3><p>التواشيح وتحسين التلاوة والتجويد وفق البرامج المعتمدة.</p></div>
+<div class="card"><h3>أثر الموسم</h3><p>التقييم والتوثيق والمعرض والنتائج بعد اعتمادها.</p></div>
+</div></section>
+</main><footer>لجنة النعيم لعلوم القرآن — نموذج أولي للتصميم · غير منشور كتسجيل رسمي</footer>
+<script>
+const pages=[...document.querySelectorAll('.view')];
+function go(page){pages.forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});history.replaceState(null,'','#'+page);window.scrollTo(0,0)}
+document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page||b.dataset.go)));
+const entries=[]; // deliberately empty until council data is verified
+function renderMajalis(){let q=document.getElementById('majlisSearch').value.trim().toLocaleLowerCase('ar');let filtered=entries.filter(x=>x.name.toLocaleLowerCase('ar').includes(q));let target=document.getElementById('majlisResults');target.replaceChildren();if(!filtered.length){let e=document.createElement('p');e.textContent='لم تُدرج مجالس معتمدة في النسخة التجريبية بعد.';target.append(e)}else filtered.forEach(x=>{let c=document.createElement('div');c.className='card';let h=document.createElement('h3');h.textContent=x.name;c.append(h);target.append(c)})}
+document.getElementById('majlisSearch').addEventListener('input',renderMajalis);renderMajalis();
+const adult=document.getElementById('forAdult'),child=document.getElementById('forChild');
+function update(){document.getElementById('adultFields').hidden=!adult.checked;document.getElementById('childFields').hidden=!child.checked}
+adult.addEventListener('change',update);child.addEventListener('change',update);update();
+document.getElementById('familyForm').addEventListener('submit',e=>{e.preventDefault();let out=document.getElementById('formResult');if(!adult.checked&&!child.checked){out.textContent='يرجى اختيار من تريد تسجيله.';return}let guardian=document.getElementById('guardian').value.trim(),phone=document.getElementById('phone').value.trim(),name=document.getElementById('childName').value.trim(),age=Number(document.getElementById('childAge').value);if(!guardian||!phone||(child.checked&&(!name||age<3||age>100))||!document.getElementById('consent').checked){out.textContent='يرجى استكمال الحقول والموافقة قبل المعاينة.';return}out.textContent='معاينة فقط: طلب '+(adult.checked?'تسجيل الأب':'')+(adult.checked&&child.checked?' و':'')+(child.checked?'تسجيل الابن':'')+' — لم تُرسل بيانات، ولن تُحفظ.'});
+if(location.hash){const p=location.hash.slice(1);if(pages.some(x=>x.id===p))go(p)}
+</script></body></html>
