@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منصة وأنصتوا | نموذج أولي</title>
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex,nofollow">
 <style>
 :root{--g:#133d33;--g2:#205e4d;--gold:#cba967;--bg:#f8f6f0;--text:#17342d;--muted:#5e6f68;--border:#dce6df}*{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--text);background:var(--bg);line-height:1.8}
@@ -49,12 +50,13 @@ ul{padding-right:24px}button:focus-visible,input:focus-visible,select:focus-visi
 <div class="note">هذه صفحة تصميم أولي. سيتم نشر قائمة المجالس وعناوينها وقراءاتها بعد الجرد والتحقق من المعلومات.</div>
 <label for="majlisSearch">ابحث عن مجلس</label><input id="majlisSearch" placeholder="اسم المجلس أو نوعه">
 <div id="majlisResults" class="grid" aria-live="polite"></div></section>
+<section id="majlis-detail" class="view"><div id="majlisDetail"></div></section>
 <section id="readings" class="view"><h2>دليل القراءات القرآنية</h2><p>التعريف بالختمات والقراءات الجماعية والأنشطة القرآنية، وليس فقط فعاليات الموسم.</p>
 <div class="grid">
 <article class="card"><h3>الختمات الرمضانية</h3><p>تظهر هنا المواعيد بعد تأكيدها من المجالس.</p><span class="tag">قيد جمع البيانات</span></article>
 <article class="card"><h3>القراءات الجماعية</h3><p>تظهر أسماء القراء والمجالس والمواعيد بعد المراجعة.</p><span class="tag">قيد التوثيق</span></article>
 <article class="card"><h3>القراءات الدورية</h3><p>توثيق القراءات اليومية والأسبوعية في منطقة النعيم.</p><span class="tag">قيد التوثيق</span></article>
-</div></section>
+</div><h3>المواعيد المعتمدة</h3><div id="readingResults" class="grid" aria-live="polite"></div></section>
 <section id="learn" class="view"><h2>ابدأ رحلتك مع القرآن</h2><p>تسجيل عائلي مبدئي للرجال وأبنائهم في حلقات مسجد سالم أبو عراق بالنعيم.</p>
 <div class="note"><strong>معاينة فقط:</strong> لا يحفظ هذا النموذج البيانات ولا يرسلها إلى اللجنة أو النظام المركزي. البرامج الفعلية وحالة فتح التسجيل تُؤخذ لاحقًا من المرجع الرسمي.</div>
 <form id="familyForm" novalidate>
@@ -66,10 +68,7 @@ ul{padding-right:24px}button:focus-visible,input:focus-visible,select:focus-visi
 <label for="phone">رقم التواصل</label><input id="phone" inputmode="tel" type="tel" required maxlength="20" autocomplete="tel">
 <div id="adultFields"><label for="adultCourse">البرنامج المرغوب للكبار</label><select id="adultCourse"><option>أحتاج إلى تحديد المستوى</option><option>التلاوة والتجويد – المستوى الأول</option><option>التلاوة والتجويد – المستوى الثاني</option></select></div>
 </fieldset>
-<fieldset id="childFields"><legend>3. بيانات الابن</legend>
-<label for="childName">اسم الابن</label><input id="childName" maxlength="120">
-<label for="childAge">العمر بالسنوات</label><input id="childAge" type="number" min="3" max="100">
-<label for="childCourse">البرنامج المرغوب للابن</label><select id="childCourse"><option>أحتاج إلى تحديد المستوى</option><option>اقرأ وارتق</option><option>التلاوة الصحيحة</option></select></fieldset>
+<div id="childFields"><h3>3. بيانات الأبناء</h3><div id="childrenList"></div><button type="button" id="addChild" class="button secondary">+ إضافة ابن آخر</button></div>
 <div class="checkline"><input id="consent" type="checkbox"><label for="consent">أفهم أن هذا نموذج تجريبي غير رسمي، وأن التسجيل النهائي يحتاج موافقة اللجنة.</label></div>
 <button type="submit" class="button">معاينة الطلب</button><div id="formResult" role="status" aria-live="polite"></div>
 </form></section>
@@ -81,16 +80,4 @@ ul{padding-right:24px}button:focus-visible,input:focus-visible,select:focus-visi
 <div class="card"><h3>أثر الموسم</h3><p>التقييم والتوثيق والمعرض والنتائج بعد اعتمادها.</p></div>
 </div></section>
 </main><footer>لجنة النعيم لعلوم القرآن — نموذج أولي للتصميم · غير منشور كتسجيل رسمي</footer>
-<script>
-const pages=[...document.querySelectorAll('.view')];
-function go(page){pages.forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});history.replaceState(null,'','#'+page);window.scrollTo(0,0)}
-document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page||b.dataset.go)));
-const entries=[]; // deliberately empty until council data is verified
-function renderMajalis(){let q=document.getElementById('majlisSearch').value.trim().toLocaleLowerCase('ar');let filtered=entries.filter(x=>x.name.toLocaleLowerCase('ar').includes(q));let target=document.getElementById('majlisResults');target.replaceChildren();if(!filtered.length){let e=document.createElement('p');e.textContent='لم تُدرج مجالس معتمدة في النسخة التجريبية بعد.';target.append(e)}else filtered.forEach(x=>{let c=document.createElement('div');c.className='card';let h=document.createElement('h3');h.textContent=x.name;c.append(h);target.append(c)})}
-document.getElementById('majlisSearch').addEventListener('input',renderMajalis);renderMajalis();
-const adult=document.getElementById('forAdult'),child=document.getElementById('forChild');
-function update(){document.getElementById('adultFields').hidden=!adult.checked;document.getElementById('childFields').hidden=!child.checked}
-adult.addEventListener('change',update);child.addEventListener('change',update);update();
-document.getElementById('familyForm').addEventListener('submit',e=>{e.preventDefault();let out=document.getElementById('formResult');if(!adult.checked&&!child.checked){out.textContent='يرجى اختيار من تريد تسجيله.';return}let guardian=document.getElementById('guardian').value.trim(),phone=document.getElementById('phone').value.trim(),name=document.getElementById('childName').value.trim(),age=Number(document.getElementById('childAge').value);if(!guardian||!phone||(child.checked&&(!name||age<3||age>100))||!document.getElementById('consent').checked){out.textContent='يرجى استكمال الحقول والموافقة قبل المعاينة.';return}out.textContent='معاينة فقط: طلب '+(adult.checked?'تسجيل الأب':'')+(adult.checked&&child.checked?' و':'')+(child.checked?'تسجيل الابن':'')+' — لم تُرسل بيانات، ولن تُحفظ.'});
-if(location.hash){const p=location.hash.slice(1);if(pages.some(x=>x.id===p))go(p)}
-</script></body></html>
+<script src="./app.js" defer></script></body></html>
