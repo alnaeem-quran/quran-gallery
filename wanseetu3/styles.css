@@ -89,3 +89,69 @@
   .panel p, .points li, .phase p { font-size: 24px; }
   .tile p { font-size: 23px; }
 }
+
+
+/* تنقل واضح بين صفحات المشروع على جميع الشاشات، بالاتجاه العربي الصحيح */
+.next-nav {
+  direction: rtl;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: stretch;
+  column-gap: 16px;
+  row-gap: 12px;
+}
+.next-nav .page-nav-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 17px 22px;
+  border: 1px solid #b9d5c4;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 7px 18px #123b2b0b;
+  text-decoration: none;
+  white-space: normal;
+  transition: background .15s ease, border-color .15s ease;
+}
+.next-nav .page-nav-btn:hover,
+.next-nav .page-nav-btn:focus-visible { background: #eef8f1; border-color: #16806a; }
+.next-nav .page-nav-direction { font-size: .79em; color: #56756b; font-weight: 700; }
+.next-nav .page-nav-title { font-size: 1em; line-height: 1.4; color: #125341; font-weight: 900; overflow-wrap: anywhere; }
+.next-nav .page-nav-home {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 55px;
+  padding: 10px 17px;
+  border-radius: 12px;
+  background: #e9efe9;
+  color: #153f36;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: .85em;
+  white-space: nowrap;
+}
+.next-nav .page-nav-prev { grid-column: 1; text-align: right; }
+.next-nav .page-nav-next { grid-column: 3; text-align: left; }
+.next-nav .page-nav-home { grid-column: 2; }
+.next-nav .page-nav-btn:focus-visible,.next-nav .page-nav-home:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media screen and (min-width: 951px) {
+  .next-nav { column-gap: 24px; }
+  .next-nav .page-nav-btn { padding: 20px 28px; }
+  .next-nav .page-nav-direction { font-size: 19px; }
+  .next-nav .page-nav-title { font-size: 26px; }
+  .next-nav .page-nav-home { font-size: 21px; }
+}
+@media screen and (max-width: 690px) {
+  .next-nav { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .next-nav .page-nav-prev { grid-column: 1; grid-row: 1; }
+  .next-nav .page-nav-next { grid-column: 2; grid-row: 1; }
+  .next-nav .page-nav-placeholder { display: none; }
+  .next-nav .page-nav-btn { padding: 14px 12px; min-height: 90px; }
+  .next-nav .page-nav-direction { font-size: 13px; }
+  .next-nav .page-nav-title { font-size: 17px; }
+  .next-nav .page-nav-home { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; font-size: 16px; }
+}
