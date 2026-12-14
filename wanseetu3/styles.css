@@ -46,3 +46,46 @@
   .band h2 { font-size: 36px; }
   .band p { font-size: 23px; }
 }
+
+
+/* مراجعة العرض الجماعي: أولوية وضوح النص واستخدام عرض الشاشة.
+   يعمل على الكمبيوتر فقط؛ أحجام الهاتف والأجهزة بعرض 950px أو أقل محفوظة. */
+@media screen and (min-width: 951px) {
+  html { scroll-padding-top: 110px; }
+  .shell { width: min(1580px, 92vw); }
+  .site-header { position: sticky; top: 0; }
+  .topbar { min-height: 92px; }
+  .page-banner { padding: 64px 0 72px; }
+  .page-banner .shell { max-width: 1500px; }
+  .page-banner h1 { font-size: clamp(56px, 4.6vw, 76px); line-height: 1.3; margin-top: 18px; }
+  .page-banner p { font-size: 29px; line-height: 1.7; }
+  .content { width: min(1520px, 90vw); max-width: none; padding: 46px 0 90px; }
+  .panel { padding: 36px 42px; }
+  .panel h2 { font-size: 38px; }
+  .panel h3 { font-size: 33px; }
+  .panel p, .points li, .phase p { font-size: 27px; line-height: 1.85; color: #354a51; }
+  .panel p strong, .points strong { color: var(--navy); }
+  .highlight { font-size: 29px; line-height: 1.7; padding: 24px 32px; }
+  .cards.two { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+  .cards.three { gap: 24px; }
+  .tile { padding: 32px 36px; }
+  .tile h3 { font-size: 35px; line-height: 1.4; }
+  .tile p { font-size: 26px; line-height: 1.8; color: #43575c; }
+  .tile .tile-icon { width: 68px; height: 68px; font-size: 37px; }
+  .tile .more { font-size: 23px; }
+  .brand { font-size: 30px; }
+  .brand small { font-size: 15px; }
+  .links a { font-size: 21px; padding: 9px 12px; }
+  .section-head h2 { font-size: 55px; }
+  .section-head p, .lead { font-size: 28px; }
+  .phase strong { font-size: 26px; }
+  .source-note { font-size: 19px; }
+  .band p { font-size: 26px; }
+  .next-nav a { font-size: 23px; }
+}
+@media screen and (min-width: 951px) and (max-width: 1200px) {
+  .links a { font-size: 17px; padding: 7px 8px; }
+  .brand { font-size: 24px; }
+  .panel p, .points li, .phase p { font-size: 24px; }
+  .tile p { font-size: 23px; }
+}
