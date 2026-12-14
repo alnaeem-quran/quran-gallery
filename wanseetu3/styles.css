@@ -155,3 +155,32 @@
   .next-nav .page-nav-title { font-size: 17px; }
   .next-nav .page-nav-home { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; font-size: 16px; }
 }
+
+
+/* Official Ramadan 2027 cover: responsive banner and accessible short introduction. */
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-presentation {padding:clamp(20px,3vw,44px) 0 clamp(35px,4vw,58px)}
+.presentation-shell {max-width:1420px}
+.presentation-banner {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:76vh;
+  object-fit:contain;
+  border:1px solid rgba(242,217,155,.55);
+  border-radius:19px;
+  box-shadow:0 22px 60px rgba(0,0,0,.28);
+  background:#092839;
+}
+.presentation-intro {max-width:1090px;text-align:center;margin:16px auto 0}
+.presentation-intro p {font-size:clamp(18px,1.9vw,28px);line-height:1.8;margin:0;color:#f3e9d2;max-width:none}
+.presentation-intro .buttons {justify-content:center;margin-top:16px}
+@media screen and (max-width:690px) {
+  .hero-presentation {padding:14px 0 29px}
+  .presentation-shell {width:94%}
+  .presentation-banner {max-height:none;border-radius:12px;box-shadow:0 9px 25px rgba(0,0,0,.22)}
+  .presentation-intro {margin-top:15px}
+  .presentation-intro p {font-size:16px;line-height:1.8}
+  .presentation-intro .buttons {gap:9px}
+  .presentation-intro .btn {font-size:14px;padding:9px 12px}
+}
