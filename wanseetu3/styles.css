@@ -184,3 +184,9 @@
   .presentation-intro .buttons {gap:9px}
   .presentation-intro .btn {font-size:14px;padding:9px 12px}
 }
+
+
+/* تنظيم شريط التنقل بعد إضافة أبواب مخرجات اللقاء؛ لا تغيير لتخطيط الهاتف. */
+@media screen and (min-width: 1201px){.topbar{align-items:center;padding:10px 0}.links{max-width:calc(100% - 285px);justify-content:flex-start;gap:2px}.links a{font-size:17px;padding:7px 8px}}
+@media screen and (min-width: 951px) and (max-width: 1200px){.topbar{padding:9px 0}.links{max-width:calc(100% - 230px);gap:0}.links a{font-size:13px;padding:5px 6px}}
+.followup-list li{padding:13px 15px;margin:7px 0;border-bottom:1px solid var(--line);background:#fbfcfa;border-radius:10px}.followup-list li p{margin:4px 0 7px}.followup-list .tag{margin-top:3px}
